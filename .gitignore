@@ -1,5 +1,5 @@
 # debug build files
-debug/*
+# debug/*
 
 # release build files
-release/*
+# release/*
