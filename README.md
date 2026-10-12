@@ -1,2 +1,2 @@
 # Simple-Notification-Schedule-System
-A basic basic way to schedule notification in linux.
+A basic basic way to schedule notifications in linux.
