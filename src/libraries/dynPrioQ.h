@@ -2,6 +2,7 @@
 #define DYNPRIOQ_H
 
 #include <stdlib.h>
+#include <pthread.h>
 
 // change the Q_TYPE macro value to the desired type for the queue
 #define Q_TYPE void*
@@ -15,6 +16,7 @@ static int Q_IDX = 0; // basicly the current number of elements in the queue
 static int CURRENT_SIZE = DEFAULT_SIZE;
 static int EMPTY = 1;
 static int (*Comp_Q_TYPE)(Q_TYPE, Q_TYPE) = NULL;
+static pthread_mutex_t LOCK;
 
 // creates and returns a default size queue.
 // argument allows for a custom comparison fuction for reHeapUp and reHeapDown.

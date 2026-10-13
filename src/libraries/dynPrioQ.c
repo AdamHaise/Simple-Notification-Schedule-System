@@ -8,13 +8,19 @@ Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)) {
 	}
 
 	Comp_Q_TYPE = comp;
+	pthread_mutex_init(&LOCK, NULL);
 	return (Q_TYPE*) malloc(sizeof(Q_TYPE) * DEFAULT_SIZE);
 }
 
 void deleteQ(Q_TYPE* queue) {
 	free(queue);
+	pthread_mutex_destroy(&LOCK);
 }
 
+// might need to remove function because hard to lock the shared data with multiple threads
+// given that this function will most likely be called for looping through the queue.
+// can instead add a functions that makes and returns a current copy of queue which would allow
+// for locking the queue at time of copy.
 int getQ_IDX() {
 	return Q_IDX;
 }
@@ -26,6 +32,9 @@ static void swapQ_TYPE(Q_TYPE* x, Q_TYPE* y) {
 }
 
 int enqueue(Q_TYPE** queue, Q_TYPE item) {
+	// locking with mutex for shared data safety
+	pthread_mutex_lock(&LOCK);
+
 	// checks if there is room in the queue
 	if(Q_IDX > CURRENT_SIZE - 1) {
 		expandQ(queue);
@@ -41,6 +50,10 @@ int enqueue(Q_TYPE** queue, Q_TYPE item) {
 	if(EMPTY) {
 		EMPTY = 0;
 	}
+
+	// unlocks the mutex
+	pthread_mutex_unlock(&LOCK);
+
 	return 0;
 }
 
@@ -64,12 +77,17 @@ static void reHeapUp(Q_TYPE** queue) {
 }
 
 Q_TYPE dequeue(Q_TYPE** queue) {
+	// locking with mutex for shared data safety
+	pthread_mutex_lock(&LOCK);
+
 	Q_TYPE deQ_value = (*queue)[0];
 
 	// if Q_IDX - 1 would be == 0
 	// then set the index to 0 and set empty flag to true
 	// and return the last element in the queue
 	if(Q_IDX - 1 == 0) {
+		// unlocks the mutex
+		pthread_mutex_unlock(&LOCK);
 		Q_IDX = 0;
 		EMPTY = 1;
 		return deQ_value;
@@ -77,6 +95,8 @@ Q_TYPE dequeue(Q_TYPE** queue) {
 
 	// checks if empty and returns NULL if it is
 	if(EMPTY) {
+		// unlocks the mutex
+		pthread_mutex_unlock(&LOCK);
 		return NULL;
 	}
 
@@ -93,6 +113,9 @@ Q_TYPE dequeue(Q_TYPE** queue) {
 	if(Q_IDX <= (CURRENT_SIZE - DEFAULT_SIZE) && CURRENT_SIZE > DEFAULT_SIZE) {
 		shrinkQ(queue);
 	}
+
+	// unlocks the mutex
+	pthread_mutex_unlock(&LOCK);
 
 	return deQ_value;
 }
