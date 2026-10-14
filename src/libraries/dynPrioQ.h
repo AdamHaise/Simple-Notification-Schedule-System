@@ -30,11 +30,6 @@ Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE));
 // stored in the queue
 void deleteQ(Q_TYPE* queue);
 
-// returns the queue index value,
-// NOTE: the returned index value == the number of elements in queue
-// IMPORTANT: to look at the last element in queue do queue[getQ_IDX() - 1]
-int getQ_IDX();
-
 // used to swap the values around in the queue.
 // ment to be used in reHeapUp and reHeapDown.
 static void swapQ_TYPE(Q_TYPE* x, Q_TYPE* y);

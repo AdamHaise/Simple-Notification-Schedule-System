@@ -17,14 +17,6 @@ void deleteQ(Q_TYPE* queue) {
 	pthread_mutex_destroy(&LOCK);
 }
 
-// might need to remove function because hard to lock the shared data with multiple threads
-// given that this function will most likely be called for looping through the queue.
-// can instead add a functions that makes and returns a current copy of queue which would allow
-// for locking the queue at time of copy.
-int getQ_IDX() {
-	return Q_IDX;
-}
-
 static void swapQ_TYPE(Q_TYPE* x, Q_TYPE* y) {
 	Q_TYPE temp = *x;
 	*x = *y;
