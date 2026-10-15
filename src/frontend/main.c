@@ -7,7 +7,7 @@ int main(int argc, char** argv) {
 		fprintf(
 			stderr,
 			"Incorrect number of inputs!!!\n\n"
-			"ex: <binary> 16:00 \"notification subject\" \"notification body\"\n"
+			"ex: snss 16:00 \"notification subject\" \"notification body\"\n"
 		);
 		return 1;
 	}
