@@ -6,8 +6,9 @@ A basic basic way to schedule notifications in linux.
 ### How to compile
 Run the following command to compile release build.
 ```
-make
+sudo make release
 ```
+Note: this removes any already existing build and makes a new build of the two binaries in the /usr/local/bin/ directory
 
 ### How to use
 Format:

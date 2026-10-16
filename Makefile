@@ -15,14 +15,6 @@ BBIN = snssDaemonStarter
 
 .PHONY: main debug cleanRelease cleanDebug clean 
 
-# default make command builds to release
-main: cleanRelease
-	mkdir -p release
-	$(C) $(FFLAGS) $(FFILES) -o release/$(FBIN)
-	# $(C) $(BFLAGS) $(BFILES) -o release/$(BBIN)
-	@echo "=======================================================\n"
-	@echo "Finished Building Release!!!"
-
 # make debug build: used for just compiling new code
 debug: cleanDebug
 	mkdir -p debug
@@ -31,20 +23,29 @@ debug: cleanDebug
 	@echo "=======================================================\n"
 	@echo "Finished Building Debug!!!"
 
-# just cleans release build directory
-cleanRelease:
-	rm -fv release/$(FBIN)
-	rm -fv release/$(BBIN)
+# make release build: builds binaries in /usr/local/bin directory
+# requires sudo to build
+release: cleanRelease
+	$(C) $(FFLAGS) $(FFILES) -o /usr/local/bin/$(FBIN)
+	# $(C) $(BFLAGS) $(BFILES) -o /usr/local/bin/$(BBIN)
+	@echo "=======================================================\n"
+	@echo "Finished Building Release!!!"
 
 # just cleans debug build directory
 cleanDebug:
 	rm -fv debug/$(FBIN)
 	rm -fv debug/$(BBIN)
 
+# just cleans release build directory
+# requires sudo to clean
+cleanRelease:
+	rm -fv /usr/local/bin/$(FBIN)
+	rm -fv /usr/local/bin/$(BBIN)
+
 # cleans all output directories
 clean:
-	rm -fv release/$(FBIN)
-	rm -fv release/$(BBIN)
+	rm -fv /usr/local/bin/$(FBIN)
+	rm -fv /usr/local/bin/$(BBIN)
 	@echo
 	rm -fv debug/$(FBIN)
 	rm -fv debug/$(BBIN)
