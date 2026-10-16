@@ -18,15 +18,31 @@ snss <hour:minute> "A notification subject" "A notification body"
 or
 
 snss <hour:minute> "A notification subject"
+
+or
+
+snss <+minute(s)> "A notification subject" "A notification body"
+
+or
+
+snss <+minute(s)> "A notification subject"
 ```
 
 Examples:
 ```
-snss 16:00 "tea alert" "your tea is done brewing!!!"
+snss <16:00> "tea alert" "your tea is done brewing!!!"
 ```
 
 ```
-snss 5:00 "tea is done!!!"
+snss <5:00> "tea is done!!!"
+```
+
+```
+snss <+30> "oven alert" "check the food in the oven!!!"
+```
+
+```
+snss <+5> "food is done!!!"
 ```
 
 Note: that you have to use 24hr time

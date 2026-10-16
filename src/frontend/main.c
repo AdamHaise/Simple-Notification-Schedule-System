@@ -9,34 +9,51 @@ int main(int argc, char** argv) {
 		fprintf(
 			stderr,
 			"Incorrect number of inputs!!!\n\n"
-			"ex: snss 16:00 \"notification subject\" \"notification body\"\n"
+			"ex: snss <16:00> \"notification subject\" \"notification body\"\n"
 			"or\n"
-			"ex: snss 5:00 \"tea is done!!!\"\n"
+			"ex: snss <+5> \"tea is done!!!\"\n"
 		);
 		return 1;
 	}
 
+	// build a Message struct for sending to message queue
 	Message msg;
 	msg.msg_type = 1;
 	msg.bodyFlag = false;
-	msg.time = cleanAndConvertTimeInput(argv[1]);
-	cleanTextInput(argv[2], msg.msg_subject);
-	if(argc == 4) {
-		msg.bodyFlag = true;
-		cleanTextInput(argv[3], msg.msg_body);
+
+	// checks if time is good
+	if((msg.time = verifiesAndConvertTimeInput(argv[1])) == -1) {
+		return 1;
 	}
 
+	// checks if subject is good
+	if(verifiesTextInput(argv[2], msg.msg_subject, sizeof(msg.msg_subject)) == -1) {
+		return 1;
+	}
+
+	// checks if there is a body
+	if(argc == 4) {
+		msg.bodyFlag = true;
+		// checks if body is good
+		if(verifiesTextInput(argv[3], msg.msg_body, sizeof(msg.msg_body)) == -1) {
+			return 1;
+		}
+	}
+
+	// outputs the msg struct
 	printf(
 		"msg type = %ld\n"
 		"msg bodyFlag = %d\n"
 		"msg time = %ld\n"
 		"msg sub = %s\n"
-		"msg body = %s\n",
+		"msg body = %s\n"
+		"msg size = %zu\n",
 		msg.msg_type,
 		msg.bodyFlag,
 		msg.time,
 		msg.msg_subject,
-		msg.msg_body
+		msg.msg_body,
+		sizeof(msg)
 	);
 
 	return 0;

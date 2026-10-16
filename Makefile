@@ -4,14 +4,20 @@ C = gcc
 FFLAGS = -Wall
 # backend flags
 BFLAGS = -Wall -lpthread
+# unit test flags
+UTFLAGS = -Wall
 # frontend files
 FFILES = src/frontend/main.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
 # backend files
 BFILES = <REPLACE LATER>
+# unit test file
+UTFILES = src/unit-tests/tests.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
 # frontend binary name
 FBIN = snss
 # backend binary name
 BBIN = snssDaemonStarter
+# unit test binary name
+UTBIN = runTests
 
 .PHONY: main debug cleanRelease cleanDebug clean 
 
@@ -19,7 +25,8 @@ BBIN = snssDaemonStarter
 debug: cleanDebug
 	mkdir -p debug
 	$(C) $(FFLAGS) $(FFILES) -o debug/$(FBIN)
-	# $(C) $(BFLAGS) $(BFILES) -o release/$(BBIN)
+	# $(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
+	$(C) $(UTFLAGS) $(UTFILES) -o debug/$(UTBIN)
 	@echo "=======================================================\n"
 	@echo "Finished Building Debug!!!"
 
@@ -35,6 +42,7 @@ release: cleanRelease
 cleanDebug:
 	rm -fv debug/$(FBIN)
 	rm -fv debug/$(BBIN)
+	rm -fv debug/$(UTBIN)
 
 # just cleans release build directory
 # requires sudo to clean
@@ -49,3 +57,4 @@ clean:
 	@echo
 	rm -fv debug/$(FBIN)
 	rm -fv debug/$(BBIN)
+	rm -fv debug/$(UTBIN)
