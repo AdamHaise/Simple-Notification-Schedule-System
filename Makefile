@@ -27,16 +27,20 @@ debug: cleanDebug
 	$(C) $(FFLAGS) $(FFILES) -o debug/$(FBIN)
 	# $(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
 	$(C) $(UTFLAGS) $(UTFILES) -o debug/$(UTBIN)
-	@echo "=======================================================\n"
-	@echo "Finished Building Debug!!!"
+	@echo
+	@echo '======================================================='
+	@echo
+	@echo 'Finished Building Debug!!!'
 
 # make release build: builds binaries in /usr/local/bin directory
 # requires sudo to build
 release: cleanRelease
 	$(C) $(FFLAGS) $(FFILES) -o /usr/local/bin/$(FBIN)
 	# $(C) $(BFLAGS) $(BFILES) -o /usr/local/bin/$(BBIN)
-	@echo "=======================================================\n"
-	@echo "Finished Building Release!!!"
+	@echo
+	@echo '======================================================='
+	@echo
+	@echo 'Finished Building Release!!!'
 
 # just cleans debug build directory
 cleanDebug:
@@ -52,9 +56,15 @@ cleanRelease:
 
 # cleans all output directories
 clean:
+	@echo 'Cleaning Release Build'
 	rm -fv /usr/local/bin/$(FBIN)
 	rm -fv /usr/local/bin/$(BBIN)
 	@echo
+	@echo 'Cleaning Debug Build'
 	rm -fv debug/$(FBIN)
 	rm -fv debug/$(BBIN)
 	rm -fv debug/$(UTBIN)
+	@echo
+	@echo '=======================================================\n'
+	@echo
+	@echo 'Cleaning Release and Debug Builds Done!!!'
