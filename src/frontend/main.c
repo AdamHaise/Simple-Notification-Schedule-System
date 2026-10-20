@@ -9,9 +9,9 @@ int main(int argc, char** argv) {
 		fprintf(
 			stderr,
 			"Incorrect number of inputs!!!\n\n"
-			"ex: snss <16:00> \"notification subject\" \"notification body\"\n"
+			"ex: snss t=16:00 \"notification subject\" \"notification body\"\n"
 			"or\n"
-			"ex: snss <+5> \"tea is done!!!\"\n"
+			"ex: snss t=+5 \"tea is done!!!\"\n"
 		);
 		return 1;
 	}
