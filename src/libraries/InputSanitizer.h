@@ -5,6 +5,7 @@
 #include <time.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 // checks if the time input is good and converts it to type time_t
 time_t verifiesAndConvertTimeInput(char* input);

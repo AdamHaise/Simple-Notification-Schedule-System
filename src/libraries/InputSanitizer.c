@@ -63,7 +63,7 @@ time_t verifiesAndConvertTimeInput(char* input) {
 		}
 
 		int j = 0;
-		int HrMinFlag = 0;
+		bool HrMinFlag = false;
 		for(int i = 2; i < strlen(input); i++) {
 			if(input[i] == ':' && i != 3 && i != 4) {
 				fprintf(
@@ -85,12 +85,12 @@ time_t verifiesAndConvertTimeInput(char* input) {
 			}
 
 			if(input[i] == ':') {
-				HrMinFlag = 1;
+				HrMinFlag = true;
 				j = 0;
 				continue;
 			}
 
-			if(HrMinFlag == 0) {
+			if(HrMinFlag == false) {
 				userHrSubStr[j] = input[i];
 			} else {
 				userMinSubStr[j] = input[i];
@@ -99,7 +99,7 @@ time_t verifiesAndConvertTimeInput(char* input) {
 		}
 
 		// checks if there was a : in the input
-		if(HrMinFlag == 0) {
+		if(HrMinFlag == false) {
 			fprintf(
 				stderr,
 				"Incorrect time format!!!\nNote: Needs to have both Hour and Minutes\n\n"
@@ -132,9 +132,7 @@ time_t verifiesAndConvertTimeInput(char* input) {
 
 	// converts grabbed time values to a scheduled time_t value
 	time_t scheduleTime = time(NULL);
-	fprintf(stderr, "%ld\n", scheduleTime);	// REMOVE
 	struct tm* timeInfo = localtime(&scheduleTime);
-	fprintf(stderr, "before: %s\n", asctime(timeInfo));	// REMOVE
 	if(userHr != -1) {
 		// change to next day if input time is < current time
 		if(userHr < timeInfo->tm_hour
@@ -145,15 +143,11 @@ time_t verifiesAndConvertTimeInput(char* input) {
 		} else {
 			int hrDiff = userHr - timeInfo->tm_hour;
 			int minDiff = userMins - timeInfo->tm_min;
-
-			fprintf(stderr, "%d\n", minDiff);	// REMOVE
 			scheduleTime += ((hrDiff * 60 * 60) + (minDiff * 60));
 		}
 	} else {
 		scheduleTime += (userMins * 60);
 	}
-	timeInfo = localtime(&scheduleTime);			// REMOVE
-	fprintf(stderr, "after: %s\n", asctime(timeInfo));	// REMOVE
 
 	return scheduleTime;
 }

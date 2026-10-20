@@ -24,6 +24,7 @@ UTBIN = runTests
 # make debug build: used for just compiling new code
 debug: cleanDebug
 	@mkdir -p debug
+	@mkdir -p unit-test
 	@echo '======================================================='
 	@echo '============   Building Frontend Runner    ============'
 	@echo '======================================================='
@@ -40,13 +41,13 @@ debug: cleanDebug
 	@echo '============      Building Unit Test       ============'
 	@echo '======================================================='
 	@echo
-	@$(C) $(UTFLAGS) $(UTFILES) -o debug/$(UTBIN)
+	@$(C) $(UTFLAGS) $(UTFILES) -o unit-test/$(UTBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============         Unit Testing          ============'
 	@echo '======================================================='
 	@echo
-	@./debug/$(UTBIN)
+	@./unit-test/$(UTBIN)
 	@echo
 	@echo '======================================================='
 	@echo
@@ -71,15 +72,27 @@ release: cleanRelease
 	@echo
 	@echo 'Finished Building Release!!!'
 
-# just cleans debug build directory
-cleanDebug:
+# just for building the unit test binary
+unit-test: cleanUnitTest
+	@mkdir -p unit-test
+	@echo '======================================================='
+	@echo '============      Building Unit Test       ============'
+	@echo '======================================================='
+	@echo
+	@$(C) $(UTFLAGS) $(UTFILES) -o unit-test/$(UTBIN)
+	@echo
+	@echo '======================================================='
+	@echo
+	@echo 'Finished Building Unit Test!!!'
+
+# just cleans debug and unit test build directory
+cleanDebug: cleanUnitTest
 	@echo '======================================================='
 	@echo '============        Cleaning Debug         ============'
 	@echo '======================================================='
 	@echo
 	@rm -fv debug/$(FBIN)
 	@rm -fv debug/$(BBIN)
-	@rm -fv debug/$(UTBIN)
 	@echo
 
 # just cleans release build directory
@@ -93,8 +106,17 @@ cleanRelease:
 	@rm -fv /usr/local/bin/$(BBIN)
 	@echo
 
-# cleans all output directories
-clean: cleanDebug cleanRelease
-	@echo '=======================================================\n'
+# cleans the unit test output directory of its binary
+cleanUnitTest:
+	@echo '======================================================='
+	@echo '============      Cleaning Unit Test       ============'
+	@echo '======================================================='
 	@echo
-	@echo 'Cleaning Release and Debug Builds Done!!!'
+	@rm -fv unit-test/$(UTBIN)
+	@echo
+
+# cleans all output directories
+clean: cleanDebug cleanRelease cleanUnitTest
+	@echo '======================================================='
+	@echo
+	@echo 'Cleaning All Builds Done!!!'
