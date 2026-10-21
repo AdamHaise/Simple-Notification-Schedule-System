@@ -57,7 +57,8 @@ int main() {
 
 // all test function definitions go here
 int TEST_verifiesAndConvertTimeInput() {
-	char testTimeInputStr[] = "";
+	char testTimeInputStr1[] = "";
+	char testTimeInputStr2[] = "";
 
 	return 0;
 }

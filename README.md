@@ -12,7 +12,7 @@ Note: this removes any already existing build and makes a new build of the two b
 
 ### How to use
 Format:
-```
+
 snss t=hour:minute 'A notification subject' 'A notification body'
 
 or
@@ -26,7 +26,6 @@ snss t=+minute(s) 'A notification subject' 'A notification body'
 or
 
 snss t=+minute(s) 'A notification subject'
-```
 
 Examples:
 ```
