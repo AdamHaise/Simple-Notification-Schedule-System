@@ -11,7 +11,7 @@ FFILES = src/frontend/main.c src/libraries/dynPrioQ.c src/libraries/InputSanitiz
 # backend files
 BFILES = <REPLACE LATER>
 # unit test file
-UTFILES = src/unit-tests/tests.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
+UTFILES = src/unit-tests/tests.c src/unit-tests/testHelper.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
 # frontend binary name
 FBIN = snss
 # backend binary name

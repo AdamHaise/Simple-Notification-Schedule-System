@@ -1,5 +1,23 @@
 #include "dynPrioQ.h"
 
+// starting size of the queue
+#define DEFAULT_SIZE 10
+
+// using static at file scope because it
+// limits this global variable's visiability
+// to just this single c file
+// prevents gcc linker error
+static int Q_IDX = 0; // basicly the current number of elements in the queue
+static int CURRENT_SIZE = DEFAULT_SIZE;
+static int EMPTY = 1;
+static int (*Comp_Q_TYPE)(Q_TYPE, Q_TYPE) = NULL;
+static pthread_mutex_t LOCK;
+
+// creates and returns a default size queue.
+// argument allows for a custom comparison fuction for reHeapUp and reHeapDown.
+// returns NULL on error (if no custom comparison function is passed it will error).
+// IMPORTANT 1: the comparison function must take in (Q_TYPE parent, Q_TYPE child)
+// for the args and output either a 1 for true and 0 for false
 Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)) {
 	// checks for if the custom comparison function is NULL
 	// if NULL then error
@@ -12,17 +30,50 @@ Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)) {
 	return (Q_TYPE*) malloc(sizeof(Q_TYPE) * DEFAULT_SIZE);
 }
 
+// frees the queue's memory
+// but up to the user to free the dynamic memory
+// stored in the queue
 void deleteQ(Q_TYPE* queue) {
 	free(queue);
 	pthread_mutex_destroy(&LOCK);
 }
 
+// used to swap the values around in the queue.
+// ment to be used in reHeapUp and reHeapDown.
 static void swapQ_TYPE(Q_TYPE* x, Q_TYPE* y) {
 	Q_TYPE temp = *x;
 	*x = *y;
 	*y = temp;
 }
 
+// just increases the size of the queue by DEFAULT_SIZE amount.
+// also its static because it should only
+// be accessed by functions in this file.
+static void expandQ(Q_TYPE** queue) {
+	Q_TYPE* temp = (Q_TYPE*) reallocarray(*queue, CURRENT_SIZE += DEFAULT_SIZE, sizeof(Q_TYPE));
+	if(temp != NULL) {
+		*queue = temp;
+		temp = NULL;
+	}
+}
+
+// used by enqueue to heapify the queue after adding a new element.
+static void reHeapUp(Q_TYPE** queue) {
+	// for custom comparison logic:
+	for(int temp_idx = Q_IDX;
+			temp_idx > 0 &&
+			Comp_Q_TYPE((*queue)[(temp_idx - 1) / 2], (*queue)[temp_idx]);
+			temp_idx = (temp_idx - 1) / 2)
+	{
+		swapQ_TYPE(&(*queue)[(temp_idx - 1) / 2], &(*queue)[temp_idx]);
+	}
+}
+
+// adds item to the end of the queue.
+// returns 0 on success and -1 on error.
+// need to pass address of ptr to queue address because
+// you may need to change the queue address if reallocarray()
+// return a new address.
 int enqueue(Q_TYPE** queue, Q_TYPE item) {
 	// locking with mutex for shared data safety
 	pthread_mutex_lock(&LOCK);
@@ -49,25 +100,53 @@ int enqueue(Q_TYPE** queue, Q_TYPE item) {
 	return 0;
 }
 
-static void expandQ(Q_TYPE** queue) {
-	Q_TYPE* temp = (Q_TYPE*) reallocarray(*queue, CURRENT_SIZE += DEFAULT_SIZE, sizeof(Q_TYPE));
+// just decreases the size of the queue by DEFAULT_SIZE amount.
+// also its static because it should only
+// be accessed by functions in this file.
+static void shrinkQ(Q_TYPE** queue) {
+	Q_TYPE* temp = (Q_TYPE*) reallocarray(*queue, CURRENT_SIZE -= DEFAULT_SIZE, sizeof(Q_TYPE));
 	if(temp != NULL) {
 		*queue = temp;
 		temp = NULL;
 	}
 }
 
-static void reHeapUp(Q_TYPE** queue) {
+// used by dequeue to heapify the queue when trying to remove the first element
+static void reHeapDown(Q_TYPE** queue) {
 	// for custom comparison logic:
-	for(int temp_idx = Q_IDX;
-			temp_idx > 0 &&
-			Comp_Q_TYPE((*queue)[(temp_idx - 1) / 2], (*queue)[temp_idx]);
-			temp_idx = (temp_idx - 1) / 2)
-	{
-		swapQ_TYPE(&(*queue)[(temp_idx - 1) / 2], &(*queue)[temp_idx]);
+	int temp_idx = 0;
+	while(temp_idx < Q_IDX) {
+		// get leftC's and rightC's index
+		int leftC = (2 * temp_idx) + 1;
+		int rightC = (2 * temp_idx) + 2;
+		int lesserC;
+
+		// bounds check the indexes and get the lesserC index
+		if(leftC >= Q_IDX) {
+			break;
+		} else if(rightC >= Q_IDX) {
+			lesserC = leftC;
+		} else {
+			lesserC = Comp_Q_TYPE((*queue)[rightC], (*queue)[leftC])
+				? leftC : rightC;
+		}
+
+		// swap with lesserC value if its value is smaller than current value
+		if(Comp_Q_TYPE((*queue)[temp_idx], (*queue)[lesserC])) {
+			swapQ_TYPE(&(*queue)[temp_idx], &(*queue)[lesserC]);
+		} else {
+			break;
+		}
+
+		// update current index to lesserC
+		temp_idx = lesserC;
 	}
 }
 
+// removes first item in queue and returns it.
+// need to pass address of ptr to queue address because
+// you may need to change the queue address if reallocarray()
+// return a new address.
 Q_TYPE dequeue(Q_TYPE** queue) {
 	// locking with mutex for shared data safety
 	pthread_mutex_lock(&LOCK);
@@ -110,43 +189,4 @@ Q_TYPE dequeue(Q_TYPE** queue) {
 	pthread_mutex_unlock(&LOCK);
 
 	return deQ_value;
-}
-
-static void shrinkQ(Q_TYPE** queue) {
-	Q_TYPE* temp = (Q_TYPE*) reallocarray(*queue, CURRENT_SIZE -= DEFAULT_SIZE, sizeof(Q_TYPE));
-	if(temp != NULL) {
-		*queue = temp;
-		temp = NULL;
-	}
-}
-
-static void reHeapDown(Q_TYPE** queue) {
-	// for custom comparison logic:
-	int temp_idx = 0;
-	while(temp_idx < Q_IDX) {
-		// get leftC's and rightC's index
-		int leftC = (2 * temp_idx) + 1;
-		int rightC = (2 * temp_idx) + 2;
-		int lesserC;
-
-		// bounds check the indexes and get the lesserC index
-		if(leftC >= Q_IDX) {
-			break;
-		} else if(rightC >= Q_IDX) {
-			lesserC = leftC;
-		} else {
-			lesserC = Comp_Q_TYPE((*queue)[rightC], (*queue)[leftC])
-				? leftC : rightC;
-		}
-
-		// swap with lesserC value if its value is smaller than current value
-		if(Comp_Q_TYPE((*queue)[temp_idx], (*queue)[lesserC])) {
-			swapQ_TYPE(&(*queue)[temp_idx], &(*queue)[lesserC]);
-		} else {
-			break;
-		}
-
-		// update current index to lesserC
-		temp_idx = lesserC;
-	}
 }
