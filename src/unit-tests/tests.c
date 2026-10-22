@@ -136,13 +136,49 @@ int TEST_verifiesAndConvertTimeInput() {
 }
 
 int TEST_verifiesTextInput() {
+	// test struct and variables
 	Message testMsg;
 
-	if(verifiesTextInput("'", testMsg.msg_subject, sizeof(testMsg.msg_subject)) != -1) {
+	// good input checks
+	// checking for full buffer input
+	char underMaxSize[sizeof(testMsg.msg_subject)];
+	for(int i = 0; i < sizeof(underMaxSize) - 1; i++) { underMaxSize[i] = 'a'; }
+	underMaxSize[sizeof(underMaxSize) - 1] = '\0';
+	if(verifiesTextInput(underMaxSize, testMsg.msg_subject, sizeof(testMsg.msg_subject)) != 0
+	   || strlen(underMaxSize) != strlen(testMsg.msg_subject))
+	{
 		return 1;
 	}
 
-	// ADD MORE TESTS
+	// checking if empty string works
+	char emptyStr[] = "";
+	if(verifiesTextInput(emptyStr, testMsg.msg_subject, sizeof(testMsg.msg_subject)) != 0
+	   || strlen(emptyStr) != strlen(testMsg.msg_subject))
+	{
+		return 2;
+	}
+
+	// normal input test
+	char normalStr[] = "tea alarm!!!";
+	if(verifiesTextInput(normalStr, testMsg.msg_subject, sizeof(testMsg.msg_subject)) != 0
+	   || strlen(normalStr) != strlen(testMsg.msg_subject))
+	{
+		return 3;
+	}
+
+	// bad input checks
+	// checking max input size
+	char sizeCheckTest[sizeof(testMsg.msg_subject) + 1];
+	for(int i = 0; i < sizeof(sizeCheckTest) - 1; i++) { sizeCheckTest[i] = 'a'; }
+	sizeCheckTest[sizeof(sizeCheckTest) - 1] = '\0';
+	if(verifiesTextInput(sizeCheckTest, testMsg.msg_subject, sizeof(testMsg.msg_subject)) != -1) {
+		return 4;
+	}
+
+	// checking for single quote in input
+	if(verifiesTextInput("'", testMsg.msg_subject, sizeof(testMsg.msg_subject)) != -1) {
+		return 5;
+	}
 
 	return 0;
 }
