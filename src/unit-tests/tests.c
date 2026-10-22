@@ -57,8 +57,80 @@ int main() {
 
 // all test function definitions go here
 int TEST_verifiesAndConvertTimeInput() {
-	char testTimeInputStr1[] = "";
-	char testTimeInputStr2[] = "";
+	// testing time variables
+	time_t goodTime;
+	struct tm* timeInfo;
+	time_t retTime;
+
+	// good time input strings
+	char testGoodTimeInputStr1[] = "t=0:00";
+	goodTime = time(NULL);
+	timeInfo = localtime(&goodTime);
+	// the following adds zeros just to simulate the calc of the core function logic
+	goodTime += (((((24 - timeInfo->tm_hour) + 0) * 60 * 60) - (timeInfo->tm_min * 60)) + (0 * 60));
+	retTime = verifiesAndConvertTimeInput(testGoodTimeInputStr1);
+	if((retTime - goodTime) >= 60) { return 1; } // checks that time is good with a 59s margin of error
+
+	char testGoodTimeInputStr2[] = "t=23:59";
+	goodTime = time(NULL);
+	timeInfo = localtime(&goodTime);
+	goodTime += (((23 - timeInfo->tm_hour) * 60 * 60) + ((59 - timeInfo->tm_min) * 60));
+	retTime = verifiesAndConvertTimeInput(testGoodTimeInputStr2);
+	if((retTime - goodTime) >= 60) { return 2; } // checks that time is good with a 59s margin of error
+
+	char testGoodTimeInputStr3[] = "t=+0";
+	// adds with a zero to simulate the core calc in function
+	goodTime = time(NULL) + (0 * 60);
+	retTime = verifiesAndConvertTimeInput(testGoodTimeInputStr3);
+	if((retTime - goodTime) >= 60) { return 3; } // checks that time is good with a 59s margin of error
+
+	char testGoodTimeInputStr4[] = "t=+9999";
+	goodTime = time(NULL) + (9999 * 60);
+	retTime = verifiesAndConvertTimeInput(testGoodTimeInputStr4);
+	if((retTime - goodTime) >= 60) { return 4; } // checks that time is good with a 59s margin of error
+
+	// bad time input strings
+	char testBadTimeInputStr1[]  = "abcde";		// if for "t=" at beginning
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr1) != -1) { return 5; }
+
+	char testBadTimeInputStr2[]  = "ab";		// if for "t=" at beginning
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr2) != -1) { return 6; }
+
+	char testBadTimeInputStr3[]  = "t=5";		// if looking for length between 4 and 7
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr3) != -1) { return 7; }
+
+	char testBadTimeInputStr4[]  = "t=+99999";	// if looking for length between 4 and 7
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr4) != -1) { return 8; }
+
+	char testBadTimeInputStr5[]  = "t=+a";		// if after "t=+" is a digit between 0-9
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr5) != -1) { return 9; }
+
+	char testBadTimeInputStr6[]  = "t=:";		// if last character is a :
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr6) != -1) { return 10; }
+
+	char testBadTimeInputStr7[]  = "t=:55";		// if : isn't in the 3rd or 4th index
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr7) != -1) { return 11; }
+
+	char testBadTimeInputStr8[]  = "t=222:5";	// if : isn't in the 3rd or 4th index
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr8) != -1) { return 12; }
+
+	char testBadTimeInputStr9[]  = "t=a";		// if after "t=" is a digit between 0-9
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr9) != -1) { return 13; }
+
+	char testBadTimeInputStr10[] = "t=20";		// if there is a :
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr10) != -1) { return 14; }
+
+	char testBadTimeInputStr11[] = "t=20:0";	// if there is a 2 digits after :
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr11) != -1) { return 15; }
+
+	char testBadTimeInputStr12[] = "t=2:999";	// if there is a 2 digits after :
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr12) != -1) { return 16; }
+
+	char testBadTimeInputStr13[] = "t=24:00";	// if in 24hr time format
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr13) != -1) { return 17; }
+
+	char testBadTimeInputStr14[] = "t=23:60";	// if in 24hr time format
+	if(verifiesAndConvertTimeInput(testBadTimeInputStr14) != -1) { return 18; }
 
 	return 0;
 }
