@@ -33,8 +33,10 @@
  */
 
 // all test function declaration here
+int TEST_MessageStruct();
 int TEST_verifiesAndConvertTimeInput();
 int TEST_verifiesTextInput();
+int TEST_dynPrioQ_Library(); 		// used to test all exposed functions in dynPrioQ library
 
 int main() {
 	// initializing TestInfo struct
@@ -43,8 +45,10 @@ int main() {
 	tInfo.failCount = 0;
 
 	// where test calls go
+	printResult(TEST_MessageStruct, "TEST_MessageStruct", &tInfo);
 	printResult(TEST_verifiesAndConvertTimeInput, "TEST_verifiesAndConvertTimeInput", &tInfo);
 	printResult(TEST_verifiesTextInput, "TEST_verifiesTextInput", &tInfo);
+	printResult(TEST_dynPrioQ_Library, "TEST_dynPrioQ_Library", &tInfo);
 
 	// printing final test info
 	printf("\nTotal Test = %d\n", tInfo.testCount);
@@ -56,6 +60,27 @@ int main() {
 }
 
 // all test function definitions go here
+int TEST_MessageStruct() {
+	// struct to be tested
+	Message test;
+
+	// checks for the right variables sizes in struct
+	if(sizeof(test.msg_type) != 8) { return 1; }
+
+	if(sizeof(test.bodyFlag) != 1) { return 2; }
+
+	if(sizeof(test.time) != 8) { return 3; }
+
+	if(sizeof(test.msg_subject) != 500) { return 4; }
+
+	if(sizeof(test.msg_body) != 500) { return 5; }
+
+	// can't check overall size of struct because different 
+	// compilers add different amount of padding so size will very
+
+	return 0;
+}
+
 int TEST_verifiesAndConvertTimeInput() {
 	// testing time variables
 	time_t goodTime;
@@ -179,6 +204,249 @@ int TEST_verifiesTextInput() {
 	if(verifiesTextInput("'", testMsg.msg_subject, sizeof(testMsg.msg_subject)) != -1) {
 		return 5;
 	}
+
+	return 0;
+}
+
+// comparison function to help TEST_dynPrioQ_Library()
+int customCompare(Q_TYPE x, Q_TYPE y) {
+	return (*((Message*) x)).time > (*((Message*) y)).time;
+}
+
+int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspection is better)
+	// variables for test
+	time_t currTime = time(NULL);
+
+	// testing createQ
+	Q_TYPE* test = createQ(customCompare);
+	if(test == NULL) {
+		return 1;
+	}
+
+	// testing enqueue
+	// creating test Messages
+	Message* msg1 = (Message*) malloc(sizeof(Message));
+	if(msg1 == NULL) {
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 2;
+	}
+	msg1->time = currTime;
+
+	Message* msg2 = (Message*) malloc(sizeof(Message));
+	if(msg2 == NULL) {
+		// freeing test Message
+		free(msg1);
+		msg1 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 3;
+	}
+	msg2->time = currTime + 1;
+
+	Message* msg3 = (Message*) malloc(sizeof(Message));
+	if(msg3 == NULL) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 4;
+	}
+	msg3->time = currTime + 2;
+
+	// enqueueing test Messages
+	enqueue(&test, msg3);
+	if(((Message*) test[0])->time != msg3->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 5;
+	}
+
+	enqueue(&test, msg2);
+	if(((Message*) test[0])->time != msg2->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 6;
+	}
+
+	enqueue(&test, msg1);
+	if(((Message*) test[0])->time != msg1->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 7;
+	}
+
+	// testing dequeue
+	Message* temp = (Message*) dequeue(&test);
+	if(temp == NULL) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 8;
+	}
+	if(temp->time != msg1->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 9;
+	}
+
+	temp = (Message*) dequeue(&test);
+	if(temp == NULL) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 10;
+	}
+	if(temp->time != msg2->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 11;
+	}
+
+	temp = (Message*) dequeue(&test);
+	if(temp == NULL) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 12;
+	}
+	if(temp->time != msg3->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 13;
+	}
+	temp = NULL;
+
+	// freeing test Messages
+	free(msg1);
+	msg1 = NULL;
+
+	free(msg2);
+	msg2 = NULL;
+
+	free(msg3);
+	msg3 = NULL;
+
+	// testing deleteQ
+	deleteQ(test);
+	test = NULL;
 
 	return 0;
 }
