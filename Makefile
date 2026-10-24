@@ -15,7 +15,7 @@ UTFILES = src/unit-tests/tests.c src/unit-tests/testHelper.c src/libraries/dynPr
 # frontend binary name
 FBIN = snss
 # backend binary name
-BBIN = snssDaemonStarter
+BBIN = snssDaemon
 # unit test binary name
 UTBIN = runTests
 
@@ -29,19 +29,19 @@ debug: cleanDebug
 	@echo '============   Building Frontend Runner    ============'
 	@echo '======================================================='
 	@echo
-	@$(C) $(FFLAGS) $(FFILES) -o debug/$(FBIN)
+	$(C) $(FFLAGS) $(FFILES) -o debug/$(FBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============  Building Background Runner   ============'
 	@echo '======================================================='
 	@echo
-	# @$(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
+	# $(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============      Building Unit Test       ============'
 	@echo '======================================================='
 	@echo
-	@$(C) $(UTFLAGS) $(UTFILES) -o unit-test/$(UTBIN)
+	$(C) $(UTFLAGS) $(UTFILES) -o unit-test/$(UTBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============         Unit Testing          ============'
@@ -56,17 +56,18 @@ debug: cleanDebug
 # make release build: builds binaries in /usr/local/bin directory
 # requires sudo to build
 release: cleanRelease
+	@mkdir -p /usr/local/bin/snssDaemonStarter
 	@echo '======================================================='
 	@echo '============   Building Frontend Runner    ============'
 	@echo '======================================================='
 	@echo
-	@$(C) $(FFLAGS) $(FFILES) -o /usr/local/bin/$(FBIN)
+	$(C) $(FFLAGS) $(FFILES) -o /usr/local/bin/$(FBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============  Building Background Runner   ============'
 	@echo '======================================================='
 	@echo
-	# @$(C) $(BFLAGS) $(BFILES) -o /usr/local/bin/$(BBIN)
+	# $(C) $(BFLAGS) $(BFILES) -o /usr/local/bin/snssDaemonStarter/$(BBIN)
 	@echo
 	@echo '======================================================='
 	@echo
@@ -103,7 +104,8 @@ cleanRelease:
 	@echo '======================================================='
 	@echo
 	@rm -fv /usr/local/bin/$(FBIN)
-	@rm -fv /usr/local/bin/$(BBIN)
+	@rm -fv /usr/local/bin/snssDaemonStarter/$(BBIN)
+	@rm -dfv /usr/local/bin/snssDaemonStarter
 	@echo
 
 # cleans the unit test output directory of its binary
