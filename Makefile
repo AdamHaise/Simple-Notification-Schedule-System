@@ -7,7 +7,7 @@ BFLAGS = -Wall -lpthread
 # unit test flags
 UTFLAGS = -Wall
 # frontend files
-FFILES = src/frontend/main.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
+FFILES = src/frontend/main.c src/frontend/MessageSender.c src/libraries/InputSanitizer.c
 # backend files
 BFILES = <REPLACE LATER>
 # unit test file
