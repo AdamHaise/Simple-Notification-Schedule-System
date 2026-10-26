@@ -2,6 +2,8 @@
 A basic basic way to schedule notifications in linux.
 
 ### Prerequisites
+- gcc
+- notify-send 
 
 ### How to compile
 Run the following command to compile release build.
