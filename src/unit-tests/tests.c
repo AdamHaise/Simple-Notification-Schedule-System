@@ -324,6 +324,25 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		return 7;
 	}
 
+	// testing peek
+	if(((Message*) peek(&test)) != msg1) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 8;
+	}
+
 	// testing dequeue
 	Message* temp = (Message*) dequeue(&test);
 	if(temp == NULL) {
@@ -341,7 +360,7 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		deleteQ(test);
 		test = NULL;
 
-		return 8;
+		return 9;
 	}
 	if(temp->time != msg1->time) {
 		// freeing test Messages
@@ -358,28 +377,11 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		deleteQ(test);
 		test = NULL;
 
-		return 9;
+		return 10;
 	}
 
 	temp = (Message*) dequeue(&test);
 	if(temp == NULL) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 10;
-	}
-	if(temp->time != msg2->time) {
 		// freeing test Messages
 		free(msg1);
 		msg1 = NULL;
@@ -396,6 +398,23 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 
 		return 11;
 	}
+	if(temp->time != msg2->time) {
+		// freeing test Messages
+		free(msg1);
+		msg1 = NULL;
+
+		free(msg2);
+		msg2 = NULL;
+
+		free(msg3);
+		msg3 = NULL;
+
+		// testing deleteQ
+		deleteQ(test);
+		test = NULL;
+
+		return 12;
+	}
 
 	temp = (Message*) dequeue(&test);
 	if(temp == NULL) {
@@ -413,7 +432,7 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		deleteQ(test);
 		test = NULL;
 
-		return 12;
+		return 13;
 	}
 	if(temp->time != msg3->time) {
 		// freeing test Messages
@@ -430,7 +449,7 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		deleteQ(test);
 		test = NULL;
 
-		return 13;
+		return 14;
 	}
 	temp = NULL;
 

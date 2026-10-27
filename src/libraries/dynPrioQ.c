@@ -190,3 +190,22 @@ Q_TYPE dequeue(Q_TYPE** queue) {
 
 	return deQ_value;
 }
+
+// returns a first element and because its Q_TYPE it will be an address.
+// returns NULL if queue is empty.
+// DANGER: if you free that returned pointer the data structure will break!!!
+Q_TYPE peek(Q_TYPE** queue) {
+	// locking with mutex for shared data safety
+	pthread_mutex_lock(&LOCK);
+
+	// checks if empty and returns NULL if it is
+	if(EMPTY) {
+		// unlocks the mutex
+		pthread_mutex_unlock(&LOCK);
+		return NULL;
+	}
+
+	// unlocks the mutex
+	pthread_mutex_unlock(&LOCK);
+	return (*queue)[0];
+}

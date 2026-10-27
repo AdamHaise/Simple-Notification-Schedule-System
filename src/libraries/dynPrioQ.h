@@ -32,4 +32,9 @@ int enqueue(Q_TYPE** queue, Q_TYPE item);
 // return a new address.
 Q_TYPE dequeue(Q_TYPE** queue);
 
+// returns a first element and because its Q_TYPE it will be an address.
+// returns NULL if queue is empty.
+// DANGER: if you free that returned pointer the data structure will break!!!
+Q_TYPE peek(Q_TYPE** queue);
+
 #endif
