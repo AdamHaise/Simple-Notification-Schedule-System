@@ -7,9 +7,9 @@ BFLAGS = -Wall -lpthread
 # unit test flags
 UTFLAGS = -Wall
 # frontend files
-FFILES = src/frontend/main.c src/frontend/MessageSender.c src/libraries/InputSanitizer.c
+FFILES = src/frontend/frontend.c src/frontend/MessageSender.c src/libraries/InputSanitizer.c
 # backend files
-BFILES = <REPLACE LATER>
+BFILES = src/backend/backend.c
 # unit test file
 UTFILES = src/unit-tests/tests.c src/unit-tests/testHelper.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
 # frontend binary name
@@ -19,7 +19,7 @@ BBIN = snssDaemon
 # unit test binary name
 UTBIN = runTests
 
-.PHONY: main debug cleanRelease cleanDebug clean 
+.PHONY: debug release unit-test cleanDebug cleanRelease cleanUnitTest clean help
 
 # make debug build: used for just compiling new code
 debug: cleanDebug
@@ -35,7 +35,7 @@ debug: cleanDebug
 	@echo '============  Building Background Runner   ============'
 	@echo '======================================================='
 	@echo
-	# $(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
+	$(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============      Building Unit Test       ============'
@@ -67,7 +67,7 @@ release: cleanRelease
 	@echo '============  Building Background Runner   ============'
 	@echo '======================================================='
 	@echo
-	# $(C) $(BFLAGS) $(BFILES) -o /usr/local/bin/snssDaemonStarter/$(BBIN)
+	$(C) $(BFLAGS) $(BFILES) -o /usr/local/bin/snssDaemonStarter/$(BBIN)
 	@echo
 	@echo '======================================================='
 	@echo

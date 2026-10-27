@@ -53,7 +53,7 @@ int messageQueueGenerator(bool* qExists) {
 	}
 
 	// check if message queue already exists with key
-	if(msgget(key, 0006) == -1) {
+	if(msgget(key, 0) == -1) {
 		*qExists = false;
 	}
 
