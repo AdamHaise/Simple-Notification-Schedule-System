@@ -3,6 +3,7 @@ A basic basic way to schedule notifications in linux.
 
 ### Prerequisites
 - gcc
+- GNU Make
 - notify-send 
 
 ### How to compile
@@ -11,6 +12,11 @@ Run the following command to compile release build.
 sudo make release
 ```
 Note: this removes any already existing build and makes a new build of the two binaries in the /usr/local/bin/ directory
+
+To list all make options run the following.
+```
+make help
+```
 
 ### How to use
 Format:

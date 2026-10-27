@@ -122,3 +122,15 @@ clean: cleanDebug cleanRelease cleanUnitTest
 	@echo '======================================================='
 	@echo
 	@echo 'Cleaning All Builds Done!!!'
+
+help:
+	@printf '%-20s # builds debug\n' 'make'
+	@printf '%-20s # builds debug\n' 'make debug'
+	@printf '%-20s # builds release\n' 'make release'
+	@printf '%-20s # builds unit test\n' 'make unit-test'
+	@printf '%-20s # cleans up debug build\n' 'make cleanDebug'
+	@printf '%-20s # cleans up release build\n' 'make cleanRelease'
+	@printf '%-20s # cleans up unit test build\n' 'make cleanUnitTest'
+	@printf '%-20s # cleans up all builds\n' 'make clean'
+	@echo
+	@echo 'Note: release, cleanRelease, and clean (if you want it to clean release build also) requires sudo'
