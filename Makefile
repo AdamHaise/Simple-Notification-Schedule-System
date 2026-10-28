@@ -9,7 +9,7 @@ UTFLAGS = -Wall
 # frontend files
 FFILES = src/frontend/frontend.c src/frontend/MessageSender.c src/libraries/InputSanitizer.c
 # backend files
-BFILES = src/backend/backend.c
+BFILES = src/backend/backend.c src/backend/MessageReciever.c src/libraries/dynPrioQ.c
 # unit test file
 UTFILES = src/unit-tests/tests.c src/unit-tests/testHelper.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
 # frontend binary name
