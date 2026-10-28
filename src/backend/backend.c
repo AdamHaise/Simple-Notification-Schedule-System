@@ -28,14 +28,9 @@ int main() {
 		return 1;
 	}
 
-	// checks if a the /tmp/ file for the message queue key exist
-	if(access("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", F_OK) == -1) {
-		system(
-		       "notify-send "
-		       "\"Error with snss backend\" "
-		       "\"the /tmp/ file for message queue doesn't exist!!!\""
-		);
-
+	// get IPC message queue info
+	int IPC_msgQID; 
+	if((IPC_msgQID = get_IPC_msgQID()) == -1) {
 		// free the dynamic priority queue
 		deleteQ(localMsgQ);
 		localMsgQ = NULL;
@@ -43,92 +38,49 @@ int main() {
 		return 1;
 	}
 
-	// generating the message queue key
-	key_t key;
-	if((key = ftok("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", 7777)) == -1) {
-		system(
-		       "notify-send "
-		       "\"Error with snss backend\" "
-		       "\"ftok() failed with /tmp/ file and 7777 custom value!!!\""
-		);
+	// making the info for queues struct to pass to recieve message thread
+	Info_For_Queues infoForQs = { IPC_msgQID, localMsgQ };
 
-		// free the dynamic priority queue
-		deleteQ(localMsgQ);
-		localMsgQ = NULL;
+	// start message reciever thread
+	pthread_t msgReciever;
+	pthread_create(&msgReciever, NULL, recieveMessage, &infoForQs);
 
-		return 1;
-	}
+	// IMPORTANT: need some way to make sure that the msgrcv() has been called in message reciever thread
+	// before continue to next code in main thread
+	sleep(5); // temp fix for this problem, probably should use signals instead
 
-	// getting the message queue id
-	int msqid;
-	if((msqid = msgget(key, 0)) == -1) {
-		system(
-		       "notify-send "
-		       "\"Error with snss backend\" "
-		       "\"msgget() returned with -1, no message queue exists!!!\""
-		);
-
-		// free the dynamic priority queue
-		deleteQ(localMsgQ);
-		localMsgQ = NULL;
-
-		return 1;
-	}
-
-	// recieving messages from queue
-	Message* msg = (Message*) malloc(sizeof(Message));
-
-	if(msgrcv(msqid, msg, sizeof(*msg), 1, 0) == -1) {
-		system(
-		       "notify-send "
-		       "\"Error with snss backend\" "
-		       "\"msgrcv() returned with -1, failed to recieve message from queue!!!\""
-		);
-
-		// failed to get a message so remove message queue
-		if(msgctl(msqid, IPC_RMID, NULL) == -1) {
-			system(
-			       "notify-send "
-			       "\"Error with snss backend\" "
-			       "\"msgctl() returned with -1, failed to destroy message queue!!!\""
-			);
-
-			// free the dynamic priority queue
-			deleteQ(localMsgQ);
-			localMsgQ = NULL;
-
-			return 1;
+	Message* peekedMsg;
+	while((peekedMsg = (Message*) peekQ(&localMsgQ)) != NULL) {
+		// check if its time to handle the first message in the local queue
+		if(peekedMsg->time > time(NULL)) {
+			peekedMsg = NULL;
+			sleep(1);
+			continue;
 		}
 
-		// free the dynamic priority queue
-		deleteQ(localMsgQ);
-		localMsgQ = NULL;
+		// dequeueing the message
+		Message* currMsg = (Message*) dequeue(&localMsgQ);
 
-		return 1;
+		// handle current message
+		char buffer[1024];
+		sprintf(buffer, "notify-send \"%s\" \"%s\"", currMsg->msg_subject, currMsg->msg_body);
+		system(buffer);
+
+		// free the localMsgQ dequeued current message
+		free(currMsg);
+		currMsg = NULL;
 	}
 
-	// enqueueing the recieved message
-	enqueue(&localMsgQ, msg);
-	msg = NULL;
-
-	// dequeueing the message
-	Message* currMsg = (Message*) dequeue(&localMsgQ);
-
-	// handle current message
-	char buffer[1024];
-	sprintf(buffer, "notify-send \"%s\" \"%s\"", currMsg->msg_subject, currMsg->msg_body);
-	system(buffer);
-
-	// free the localMsgQ dequeued current message
-	free(currMsg);
-	currMsg = NULL;
+	// cancel reciever thread
+	pthread_cancel(msgReciever);
+	pthread_join(msgReciever, NULL);
 
 	// free the dynamic priority queue
 	deleteQ(localMsgQ);
 	localMsgQ = NULL;
 
 	// destory message queue
-	if(msgctl(msqid, IPC_RMID, NULL) == -1) {
+	if(msgctl(IPC_msgQID, IPC_RMID, NULL) == -1) {
 		system(
 		       "notify-send "
 		       "\"Error with snss backend\" "
@@ -136,21 +88,6 @@ int main() {
 		);
 		return 1;
 	}
-
-	// test output REMOVE LATER: start
-	// char buffer[1024];
-	// sprintf(buffer, "notify-send \"%s\" \"%s\"", msg.msg_subject, msg.msg_body);
-	// system(buffer);
-	// printf(
-	//        "Message that was recieved!!!\n\n"
-	//        "Time: %ld\n"
-	//        "Subject: %s\n"
-	//        "Body: %s\n",
-	//        msg.time,
-	//        msg.msg_subject,
-	//        msg.msg_body
-	// );
-	// test output REMOVE LATER: end
 
 	return 0;
 }

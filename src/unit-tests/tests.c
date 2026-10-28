@@ -324,8 +324,8 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		return 7;
 	}
 
-	// testing peek
-	if(((Message*) peek(&test)) != msg1) {
+	// testing peekQ
+	if(((Message*) peekQ(&test)) != msg1) {
 		// freeing test Messages
 		free(msg1);
 		msg1 = NULL;
