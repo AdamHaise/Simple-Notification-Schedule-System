@@ -38,16 +38,40 @@ int main() {
 		return 1;
 	}
 
+	// thread locking variables
+	pthread_mutex_t LocalQ_Time_LOCK;
+	pthread_cond_t LocalQ_Time_COND;
+	volatile bool SIGNAL_FLAG = true;
+
 	// making the info for queues struct to pass to recieve message thread
-	Info_For_Queues infoForQs = { IPC_msgQID, localMsgQ };
+	Info_For_Queues infoForQs = { 
+		IPC_msgQID,
+		localMsgQ,
+		&LocalQ_Time_LOCK,
+		&LocalQ_Time_COND,
+		&SIGNAL_FLAG
+	};
+
+	// main thread is holding mutex lock
+	pthread_mutex_init(&LocalQ_Time_LOCK, NULL);
+	pthread_cond_init(&LocalQ_Time_COND, NULL);
+
+	pthread_mutex_lock(&LocalQ_Time_LOCK);
 
 	// start message reciever thread
 	pthread_t msgReciever;
 	pthread_create(&msgReciever, NULL, recieveMessage, &infoForQs);
 
-	// IMPORTANT: need some way to make sure that the msgrcv() has been called in message reciever thread
-	// before continue to next code in main thread
-	sleep(5); // temp fix for this problem, probably should use signals instead
+	// main thread is waiting for recieve message thread to send conditional signal
+	while(SIGNAL_FLAG) {
+		pthread_cond_wait(&LocalQ_Time_COND, &LocalQ_Time_LOCK);
+	}
+
+	// main unlocks mutex lock
+	pthread_mutex_unlock(&LocalQ_Time_LOCK);
+
+	pthread_mutex_destroy(&LocalQ_Time_LOCK);
+	pthread_cond_destroy(&LocalQ_Time_COND);
 
 	Message* peekedMsg;
 	while((peekedMsg = (Message*) peekQ(&localMsgQ)) != NULL) {
