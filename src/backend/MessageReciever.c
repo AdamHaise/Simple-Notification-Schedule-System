@@ -1,5 +1,6 @@
 #include "MessageReciever.h"
 
+// returns the IPC message queue id value
 int get_IPC_msgQID() {
 	// checks if a the /tmp/ file for the message queue key exist
 	if(access("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", F_OK) == -1) {
@@ -39,33 +40,32 @@ int get_IPC_msgQID() {
 	return IPC_msgQID;
 }
 
+// the function that the recieve message thread runs
 void* recieveMessage(void* info) {
+	// copying the sent over info
 	int msqid = ((Info_For_Queues*) info)->IPC_msgQID;
 	Q_TYPE* localMsgQ = ((Info_For_Queues*) info)->localQ;
 	pthread_mutex_t* LocalQ_Time_LOCK = ((Info_For_Queues*) info)->LocalQ_Time_LOCK;
 	pthread_cond_t* LocalQ_Time_COND = ((Info_For_Queues*) info)->LocalQ_Time_COND;
 	volatile bool* SIGNAL_FLAG = ((Info_For_Queues*) info)->SIGNAL_FLAG;
 
-	// recieving messages from queue
+	// recieving messages from IPC messsage queue
 	Message* msg = (Message*) malloc(sizeof(Message));
-
-	// recieve message thread gains hold of mutex lock when main thread waits
 	pthread_mutex_lock(LocalQ_Time_LOCK);
 	while(msgrcv(msqid, msg, sizeof(*msg), 1, 0) != -1) {
-		// enqueueing the recieved message
+		// moves recieved message to the local dynamic priority queue
 		enqueue(&localMsgQ, msg);
 		msg = NULL;
 
+		// wakes up main thread for execution alignment
 		if(*SIGNAL_FLAG) {
 			*SIGNAL_FLAG = false;
-
-			// signals main thread to wake up and recieve message unlocks mutex lock
 			pthread_cond_signal(LocalQ_Time_COND);
 			pthread_mutex_unlock(LocalQ_Time_LOCK);
 		}
 	}
 
-	// error on message message recieve
+	// error on message recieve
 	system(
 		"notify-send "
 		"\"Error with snss backend\" "

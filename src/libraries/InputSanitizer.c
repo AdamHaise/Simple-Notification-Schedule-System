@@ -139,11 +139,11 @@ time_t verifiesAndConvertTimeInput(char* input) {
 			|| (userHr == timeInfo->tm_hour && userMins < timeInfo->tm_min))
 		{
 			int hrDiff = (24 - timeInfo->tm_hour) + userHr;
-			scheduleTime += (((hrDiff * 60 * 60) - (timeInfo->tm_min * 60)) + (userMins * 60));
+			scheduleTime += (((hrDiff * 60 * 60) - (timeInfo->tm_min * 60)) + (userMins * 60) - timeInfo->tm_sec);
 		} else {
 			int hrDiff = userHr - timeInfo->tm_hour;
 			int minDiff = userMins - timeInfo->tm_min;
-			scheduleTime += ((hrDiff * 60 * 60) + (minDiff * 60));
+			scheduleTime += ((hrDiff * 60 * 60) + (minDiff * 60) - timeInfo->tm_sec);
 		}
 	} else {
 		scheduleTime += (userMins * 60);

@@ -216,6 +216,7 @@ int customCompare(Q_TYPE x, Q_TYPE y) {
 int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspection is better)
 	// variables for test
 	time_t currTime = time(NULL);
+	int numOfTestMsgs = 11;
 
 	// testing createQ
 	Q_TYPE* test = createQ(customCompare);
@@ -223,245 +224,87 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		return 1;
 	}
 
-	// testing enqueue
+	// testing enqueue section
 	// creating test Messages
-	Message* msg1 = (Message*) malloc(sizeof(Message));
-	if(msg1 == NULL) {
-		// testing deleteQ
+	Message* msgs[numOfTestMsgs];
+	int count = 0;
+	for(int i = 0; i < numOfTestMsgs; i++) {
+		msgs[i] = (Message*) malloc(sizeof(Message));
+		if(msgs[i] == NULL) {
+			count = i + 1;
+			break;
+		}
+		msgs[i]->time = currTime + i;
+	}
+	if(count > 0) {
 		deleteQ(test);
 		test = NULL;
-
+		for(int i = 0; i < count; i++) {
+			free(msgs[i]);
+			msgs[i] = NULL;
+		}
 		return 2;
 	}
-	msg1->time = currTime;
-
-	Message* msg2 = (Message*) malloc(sizeof(Message));
-	if(msg2 == NULL) {
-		// freeing test Message
-		free(msg1);
-		msg1 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 3;
-	}
-	msg2->time = currTime + 1;
-
-	Message* msg3 = (Message*) malloc(sizeof(Message));
-	if(msg3 == NULL) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 4;
-	}
-	msg3->time = currTime + 2;
 
 	// enqueueing test Messages
-	enqueue(&test, msg3);
-	if(((Message*) test[0])->time != msg3->time) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 5;
-	}
-
-	enqueue(&test, msg2);
-	if(((Message*) test[0])->time != msg2->time) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 6;
-	}
-
-	enqueue(&test, msg1);
-	if(((Message*) test[0])->time != msg1->time) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 7;
+	for(int i = numOfTestMsgs - 1; i >= 0; i--) {
+		enqueue(&test, msgs[i]);
+		if(((Message*) test[0])->time != msgs[i]->time) {
+			deleteQ(test);
+			test = NULL;
+			// not freeing all msgs here because deleteQ frees the enqueued ones in deleteQ()
+			for(int j = 0; j < i; j++) {
+				free(msgs[j]);
+			}
+			// but still setting all values in msgs to null to prevent use after free issues
+			for(int j = 0; j < numOfTestMsgs; j++) {
+				msgs[j] = NULL;
+			}
+			return 3;
+		}
 	}
 
 	// testing peekQ
-	if(((Message*) peekQ(&test)) != msg1) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
+	if(((Message*) peekQ(&test)) != msgs[0]) {
 		deleteQ(test);
 		test = NULL;
-
-		return 8;
+		for(int i = 0; i < numOfTestMsgs; i++) { // msgs freed in deleteQ
+			msgs[i] = NULL;
+		}
+		return 4;
 	}
 
 	// testing dequeue
-	Message* temp = (Message*) dequeue(&test);
-	if(temp == NULL) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 9;
+	for(int i = 0; i < numOfTestMsgs; i++) {
+		Message* temp = (Message*) dequeue(&test);
+		if(temp == NULL) {
+			free(temp);
+			temp = NULL;
+			deleteQ(test);
+			test = NULL;
+			// msgs freed in deleteQ and all dequeued msgs were freed
+			for(int i = 0; i < numOfTestMsgs; i++) {
+				msgs[i] = NULL;
+			}
+			return 5;
+		}
+		if(temp->time != msgs[i]->time) {
+			free(temp);
+			temp = NULL;
+			deleteQ(test);
+			test = NULL;
+			// msgs freed in deleteQ and all dequeued msgs were freed
+			for(int i = 0; i < numOfTestMsgs; i++) {
+				msgs[i] = NULL;
+			}
+			return 6;
+		}
+		free(temp);
+		temp = NULL;
 	}
-	if(temp->time != msg1->time) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 10;
+	for(int i = 0; i < numOfTestMsgs; i++) {
+		msgs[i] = NULL;
 	}
-
-	temp = (Message*) dequeue(&test);
-	if(temp == NULL) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 11;
-	}
-	if(temp->time != msg2->time) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 12;
-	}
-
-	temp = (Message*) dequeue(&test);
-	if(temp == NULL) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 13;
-	}
-	if(temp->time != msg3->time) {
-		// freeing test Messages
-		free(msg1);
-		msg1 = NULL;
-
-		free(msg2);
-		msg2 = NULL;
-
-		free(msg3);
-		msg3 = NULL;
-
-		// testing deleteQ
-		deleteQ(test);
-		test = NULL;
-
-		return 14;
-	}
-	temp = NULL;
-
-	// freeing test Messages
-	free(msg1);
-	msg1 = NULL;
-
-	free(msg2);
-	msg2 = NULL;
-
-	free(msg3);
-	msg3 = NULL;
 
 	// testing deleteQ
 	deleteQ(test);

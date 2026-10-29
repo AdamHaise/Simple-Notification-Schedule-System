@@ -14,9 +14,7 @@
 // for the args and output either a 1 for true and 0 for false
 Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)); 
 
-// frees the queue's memory
-// but up to the user to free the dynamic memory
-// stored in the queue
+// cleans and frees the queue's memory
 void deleteQ(Q_TYPE* queue);
 
 // adds item to the end of the queue.

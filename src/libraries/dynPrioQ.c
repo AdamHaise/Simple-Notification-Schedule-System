@@ -30,11 +30,16 @@ Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)) {
 	return (Q_TYPE*) malloc(sizeof(Q_TYPE) * DEFAULT_SIZE);
 }
 
-// frees the queue's memory
-// but up to the user to free the dynamic memory
-// stored in the queue
+// cleans and frees the queue's memory
 void deleteQ(Q_TYPE* queue) {
+	if(!EMPTY) {
+		for(int i = 0; i < Q_IDX; i++) {
+			free(queue[i]);
+			queue[i] = NULL;
+		}
+	}
 	free(queue);
+	queue = NULL;
 	pthread_mutex_destroy(&LOCK);
 }
 
@@ -157,10 +162,10 @@ Q_TYPE dequeue(Q_TYPE** queue) {
 	// then set the index to 0 and set empty flag to true
 	// and return the last element in the queue
 	if(Q_IDX - 1 == 0) {
-		// unlocks the mutex
-		pthread_mutex_unlock(&LOCK);
 		Q_IDX = 0;
 		EMPTY = 1;
+		// unlocks the mutex
+		pthread_mutex_unlock(&LOCK);
 		return deQ_value;
 	}
 
