@@ -90,7 +90,7 @@ void* recieveMessage(void* info) {
 	while(msgrcv(msqid, msg, sizeof(*msg), 1, 0) != -1) {
 		// moves recieved message to the local dynamic priority queue
 		enqueue(&localMsgQ, msg);
-		msg = NULL;
+		msg = (Message*) malloc(sizeof(Message));
 
 		// wakes up main thread for execution alignment
 		if(*SIGNAL_FLAG) {
@@ -106,6 +106,10 @@ void* recieveMessage(void* info) {
 		"\"Error with snss backend\" "
 		"\"msgrcv() returned with -1, failed to recieve message from queue!!!\""
 	);
+
+	// if msgrcv() returns -1 then current msg wasn't enqueued and must be freed
+	free(msg);
+	msg = NULL;
 
 	// skips executing thread clean up function
 	pthread_cleanup_pop(0);
