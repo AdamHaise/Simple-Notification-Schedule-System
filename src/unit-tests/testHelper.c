@@ -24,7 +24,7 @@ static void output_ON() {
 	close(STDOUT_SAVE);
 }
 
-// display output function for current function test return
+// display output function for showing current function test return value
 void printResult(int (*func)(), char functionName[], TestInfo* tInfo) {
 	// calling function
 	output_OFF();

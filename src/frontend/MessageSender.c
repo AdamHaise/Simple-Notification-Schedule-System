@@ -57,7 +57,6 @@ int messageQueueGenerator(bool* qExists) {
 		*qExists = false;
 	}
 
-
 	// creating the message queue with key
 	int msqid;
 	// the 0600 gives only read write permissions to owner
@@ -69,7 +68,7 @@ int messageQueueGenerator(bool* qExists) {
 	return msqid;
 }
 
-// sends the build Message struct to the message queue
+// sends the built Message struct to the message queue
 // returns 0 on success and -1 on failure
 int sendMessage(int msqid, Message* msg) {
 	if(msgsnd(msqid, msg, sizeof(*msg), IPC_NOWAIT) == -1) {

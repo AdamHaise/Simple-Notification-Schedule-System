@@ -7,27 +7,26 @@
 
 /*
  * Format for test functions:
+ *
  * - They must return a int of 0 or n (where n > 0 and represents the fail point in the test function)
  * 	- 0 for pass
  * 	- n for fail
+ *
  * - Function name must start with TEST_ then followed by name
  *   of the function to be tested
+ *
  * - There will be no arguments for the test function themselves
- * - The test function must start by calling output_OFF() and must end by calling output_ON()
  *
  * Example of function declaration)
  * 	int TEST_originalFunctionName();
  *
  * Example of function definition)
  * 	int TEST_originalFunctionName() {
- * 		output_OFF();
+ * 		// some test code
+ *		if(error) { 
+ *			return n;
+ *		}
  *
- * 		// some code here
- *		// if error: 
- *		// 	output_ON()
- *		// 	return n
- *
- * 		output_ON();
  * 		return 0;
  * 	}
  */
@@ -36,7 +35,7 @@
 int TEST_MessageStruct();
 int TEST_verifiesAndConvertTimeInput();
 int TEST_verifiesTextInput();
-int TEST_dynPrioQ_Library(); 		// used to test all exposed functions in dynPrioQ library
+int TEST_dynPrioQ_Library(); // used to test all exposed functions in dynPrioQ library
 
 int main() {
 	// initializing TestInfo struct
@@ -224,7 +223,6 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		return 1;
 	}
 
-	// testing enqueue section
 	// creating test Messages
 	Message* msgs[numOfTestMsgs];
 	int count = 0;
@@ -246,7 +244,7 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 		return 2;
 	}
 
-	// enqueueing test Messages
+	// testing enqueue with test Messages
 	for(int i = numOfTestMsgs - 1; i >= 0; i--) {
 		enqueue(&test, msgs[i]);
 		if(((Message*) test[0])->time != msgs[i]->time) {

@@ -1,5 +1,6 @@
 #include "InputSanitizer.h"
 
+// checks if the time input is good and converts it to type time_t
 time_t verifiesAndConvertTimeInput(char* input) {
 	// checks if the time has t= at the beginning
 	// and makes sure that its not empty and with in the character limit
@@ -139,11 +140,19 @@ time_t verifiesAndConvertTimeInput(char* input) {
 			|| (userHr == timeInfo->tm_hour && userMins < timeInfo->tm_min))
 		{
 			int hrDiff = (24 - timeInfo->tm_hour) + userHr;
-			scheduleTime += (((hrDiff * 60 * 60) - (timeInfo->tm_min * 60)) + (userMins * 60) - timeInfo->tm_sec);
+			scheduleTime += (
+					((hrDiff * 60 * 60) - (timeInfo->tm_min * 60))
+					+ (userMins * 60)
+					- timeInfo->tm_sec
+			);
 		} else {
 			int hrDiff = userHr - timeInfo->tm_hour;
 			int minDiff = userMins - timeInfo->tm_min;
-			scheduleTime += ((hrDiff * 60 * 60) + (minDiff * 60) - timeInfo->tm_sec);
+			scheduleTime += (
+					(hrDiff * 60 * 60)
+					+ (minDiff * 60)
+					- timeInfo->tm_sec
+			);
 		}
 	} else {
 		scheduleTime += (userMins * 60);
@@ -152,6 +161,7 @@ time_t verifiesAndConvertTimeInput(char* input) {
 	return scheduleTime;
 }
 
+// checks if the text input isn't going to break out of single quotes
 int verifiesTextInput(char* input, char msgTextBuffer[], size_t bufferSize) {
 	// checks if the input string can fit in the msgTextBuffer buffer
 	if((strlen(input) + 1) > bufferSize) {

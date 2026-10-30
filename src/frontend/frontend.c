@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 	// send message to the queue
 	if(sendMessage(msqid, &msg) == -1) { return 1; }
 
-	// checks if the message queue wasn't already running and starts backend if it wasn't
+	// starts the backend if needed
 	if(startBackend(qExists, msqid) == -1) { return 1; }
 
 	// success output

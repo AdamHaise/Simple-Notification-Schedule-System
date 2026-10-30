@@ -3,21 +3,24 @@
 // starting size of the queue
 #define DEFAULT_SIZE 10
 
-// using static at file scope because it
-// limits this global variable's visiability
-// to just this single c file
-// prevents gcc linker error
-static int Q_IDX = 0; // basicly the current number of elements in the queue
-static int CURRENT_SIZE = DEFAULT_SIZE;
+static int Q_IDX = 0; // equal to the current number of elements
+static int CURRENT_SIZE = DEFAULT_SIZE; // current total array size for queue
 static int EMPTY = 1;
-static int (*Comp_Q_TYPE)(Q_TYPE, Q_TYPE) = NULL;
+static int (*Comp_Q_TYPE)(Q_TYPE, Q_TYPE) = NULL; // comparison function pointer
 static pthread_mutex_t LOCK;
 
-// creates and returns a default size queue.
-// argument allows for a custom comparison fuction for reHeapUp and reHeapDown.
-// returns NULL on error (if no custom comparison function is passed it will error).
-// IMPORTANT 1: the comparison function must take in (Q_TYPE parent, Q_TYPE child)
-// for the args and output either a 1 for true and 0 for false
+/* 
+ * Explanation: creates and returns a default sized queue
+ *
+ * Argument: custom comparison fuction for reHeapUp and reHeapDown
+ *
+ * Return:
+ * 	Success --> queue pointer
+ * 	Error	--> NULL
+ *
+ * IMPORTANT: the comparison function must take in (Q_TYPE parent, Q_TYPE child)
+ * for the args and returns either a 1 for if parent > child or 0 for parent <= child
+ */
 Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)) {
 	// checks for if the custom comparison function is NULL
 	// if NULL then error
@@ -30,7 +33,14 @@ Q_TYPE* createQ(int (*comp)(Q_TYPE, Q_TYPE)) {
 	return (Q_TYPE*) malloc(sizeof(Q_TYPE) * DEFAULT_SIZE);
 }
 
-// cleans and frees the queue's memory
+/* 
+ * Explanation: cleans and frees the queue's memory
+ *
+ * Argument: the queue pointer
+ *
+ * Return:
+ * 	No return
+ */
 void deleteQ(Q_TYPE* queue) {
 	if(!EMPTY) {
 		for(int i = 0; i < Q_IDX; i++) {
@@ -43,17 +53,30 @@ void deleteQ(Q_TYPE* queue) {
 	pthread_mutex_destroy(&LOCK);
 }
 
-// used to swap the values around in the queue.
-// ment to be used in reHeapUp and reHeapDown.
+/* 
+ * Explanation: used to swap the values around in the queue
+ *
+ * Arguments:
+ * 	1: pointer to first element
+ * 	2: pointer to second element
+ *
+ * Return:
+ * 	No return
+ */
 static void swapQ_TYPE(Q_TYPE* x, Q_TYPE* y) {
 	Q_TYPE temp = *x;
 	*x = *y;
 	*y = temp;
 }
 
-// just increases the size of the queue by DEFAULT_SIZE amount.
-// also its static because it should only
-// be accessed by functions in this file.
+/* 
+ * Explanation: increases the total size of the array for the queue by DEFAULT_SIZE amount
+ *
+ * Argument: pointer to the queue pointer
+ *
+ * Return:
+ * 	No return
+ */
 static void expandQ(Q_TYPE** queue) {
 	Q_TYPE* temp = (Q_TYPE*) reallocarray(*queue, CURRENT_SIZE += DEFAULT_SIZE, sizeof(Q_TYPE));
 	if(temp != NULL) {
@@ -62,7 +85,14 @@ static void expandQ(Q_TYPE** queue) {
 	}
 }
 
-// used by enqueue to heapify the queue after adding a new element.
+/* 
+ * Explanation: used by enqueue to fix minHeap structure after adding a new element
+ *
+ * Argument: pointer to the queue pointer
+ *
+ * Return:
+ * 	No return
+ */
 static void reHeapUp(Q_TYPE** queue) {
 	// for custom comparison logic:
 	for(int temp_idx = Q_IDX;
@@ -74,12 +104,17 @@ static void reHeapUp(Q_TYPE** queue) {
 	}
 }
 
-// adds item to the end of the queue.
-// returns 0 on success and -1 on error.
-// need to pass address of ptr to queue address because
-// you may need to change the queue address if reallocarray()
-// return a new address.
-int enqueue(Q_TYPE** queue, Q_TYPE item) {
+/* 
+ * Explanation: adds a new item to the queue
+ *
+ * Argument:
+ * 	1: pointer to the queue pointer
+ * 	2: element to be added
+ *
+ * Return:
+ * 	No return
+ */
+void enqueue(Q_TYPE** queue, Q_TYPE item) {
 	// locking with mutex for shared data safety
 	pthread_mutex_lock(&LOCK);
 
@@ -101,13 +136,16 @@ int enqueue(Q_TYPE** queue, Q_TYPE item) {
 
 	// unlocks the mutex
 	pthread_mutex_unlock(&LOCK);
-
-	return 0;
 }
 
-// just decreases the size of the queue by DEFAULT_SIZE amount.
-// also its static because it should only
-// be accessed by functions in this file.
+/* 
+ * Explanation: decreases the total size of the array for the queue by DEFAULT_SIZE amount
+ *
+ * Argument: pointer to the queue pointer
+ *
+ * Return:
+ * 	No return
+ */
 static void shrinkQ(Q_TYPE** queue) {
 	Q_TYPE* temp = (Q_TYPE*) reallocarray(*queue, CURRENT_SIZE -= DEFAULT_SIZE, sizeof(Q_TYPE));
 	if(temp != NULL) {
@@ -116,7 +154,14 @@ static void shrinkQ(Q_TYPE** queue) {
 	}
 }
 
-// used by dequeue to heapify the queue when trying to remove the first element
+/* 
+ * Explanation: used by dequeue to fix minHeap structure after removing an element
+ *
+ * Argument: pointer to the queue pointer
+ *
+ * Return:
+ * 	No return
+ */
 static void reHeapDown(Q_TYPE** queue) {
 	// for custom comparison logic:
 	int temp_idx = 0;
@@ -148,10 +193,15 @@ static void reHeapDown(Q_TYPE** queue) {
 	}
 }
 
-// removes first item in queue and returns it.
-// need to pass address of ptr to queue address because
-// you may need to change the queue address if reallocarray()
-// return a new address.
+/* 
+ * Explanation: removes first item in queue and returns it
+ *
+ * Argument: pointer to the queue pointer
+ *
+ * Return:
+ * 	Success --> item in the front of queue
+ * 	Error	--> NULL
+ */
 Q_TYPE dequeue(Q_TYPE** queue) {
 	// locking with mutex for shared data safety
 	pthread_mutex_lock(&LOCK);
@@ -196,9 +246,17 @@ Q_TYPE dequeue(Q_TYPE** queue) {
 	return deQ_value;
 }
 
-// returns a first element and because its Q_TYPE it will be an address.
-// returns NULL if queue is empty.
-// DANGER: if you free that returned pointer the data structure will break!!!
+/* 
+ * Explanation: returns a copy of the first item in queue
+ *
+ * Argument: pointer to the queue pointer
+ *
+ * Return:
+ * 	Success --> copy of item in the front of queue
+ * 	Error	--> NULL
+ *
+ * DANGER: if the item is a pointer don't free it because that could break the data structure
+ */
 Q_TYPE peekQ(Q_TYPE** queue) {
 	// locking with mutex for shared data safety
 	pthread_mutex_lock(&LOCK);

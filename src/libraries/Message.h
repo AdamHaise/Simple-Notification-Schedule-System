@@ -1,9 +1,11 @@
 #ifndef MESSAGE_H
 #define MESSAGE_H
 
+// Standard C Libraries
 #include <time.h>
 #include <stdbool.h>
 
+// Message Struct
 typedef struct {
 	long msg_type;
 	bool bodyFlag;
