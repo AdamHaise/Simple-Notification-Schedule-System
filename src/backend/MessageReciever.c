@@ -40,6 +40,38 @@ int get_IPC_msgQID() {
 	return IPC_msgQID;
 }
 
+// the clean up function for the recieve message thread
+void thread_cancelation_handler(void* arg) {
+	// copying nessesary variables from passed struct
+	int msqid = ((Info_For_Queues*) arg)->IPC_msgQID;
+	Q_TYPE* localMsgQ = ((Info_For_Queues*) arg)->localQ;
+
+	// checking if the local dynamic priority queue isn't emtpy
+	if(peekQ(&localMsgQ) != NULL) {
+		system(
+			"notify-send "
+			"\"Error with snss backend\" "
+			"\"exiting with messages in local dynamic priority queue!!!\""
+		);
+	}
+
+	// checking if the IPC message queue isn't empty
+	struct msqid_ds msqInfo;
+	if(msgctl(msqid, IPC_STAT, &msqInfo) == -1) {
+		system(
+			"notify-send "
+			"\"Error with snss backend\" "
+			"\"failed to check status of IPC message queue on exit!!!\""
+		);
+	} else if(msqInfo.msg_qnum > 0) {
+		system(
+			"notify-send "
+			"\"Error with snss backend\" "
+			"\"exiting with messages in IPC message queue!!!\""
+		);
+	}
+}
+
 // the function that the recieve message thread runs
 void* recieveMessage(void* info) {
 	// copying the sent over info
@@ -48,6 +80,9 @@ void* recieveMessage(void* info) {
 	pthread_mutex_t* LocalQ_Time_LOCK = ((Info_For_Queues*) info)->LocalQ_Time_LOCK;
 	pthread_cond_t* LocalQ_Time_COND = ((Info_For_Queues*) info)->LocalQ_Time_COND;
 	volatile bool* SIGNAL_FLAG = ((Info_For_Queues*) info)->SIGNAL_FLAG;
+
+	// setting a clean up function for handling cancelation request while blocking on msgrcv()
+	pthread_cleanup_push(thread_cancelation_handler, info);
 
 	// recieving messages from IPC messsage queue
 	Message* msg = (Message*) malloc(sizeof(Message));
@@ -71,6 +106,9 @@ void* recieveMessage(void* info) {
 		"\"Error with snss backend\" "
 		"\"msgrcv() returned with -1, failed to recieve message from queue!!!\""
 	);
+
+	// skips executing thread clean up function
+	pthread_cleanup_pop(0);
 
 	return NULL;
 }
