@@ -85,7 +85,15 @@ int main() {
 
 		char buffer[1024];
 		sprintf(buffer, "notify-send \"%s\" \"%s\"", currMsg->msg_subject, currMsg->msg_body);
-		system(buffer);
+		if(system(buffer) == -1) {
+			#ifdef DEBUG
+			system(
+				"notify-send "
+				"\"Error with snss backend\" "
+				"\"Failed to output message that was dequeued from local priority queue for system() call!!!\""
+			);
+			#endif
+		}
 
 		free(currMsg);
 		currMsg = NULL;

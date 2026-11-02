@@ -1,9 +1,9 @@
 # comipler variables
 C = gcc
 # frontend flags
-FFLAGS = -Wall
+FFLAGS = -Wall -O2
 # backend flags
-BFLAGS = -Wall -lpthread
+BFLAGS = -Wall -lpthread -O2
 # unit test flags
 UTFLAGS = -Wall
 # frontend files
