@@ -40,7 +40,9 @@ int messageQueueGenerator(bool* qExists) {
 			fptr = NULL;
 		} else {
 			// there was an error opening the file
+			#ifdef DEBUG
 			fprintf(stderr, "Error creating /tmp/ message queue file for key!!!\n");
+			#endif
 			return -1;
 		}
 	}
@@ -48,7 +50,9 @@ int messageQueueGenerator(bool* qExists) {
 	// generating the message queue key
 	key_t key;
 	if((key = ftok("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", 7777)) == -1) {
+		#ifdef DEBUG
 		fprintf(stderr, "ftok() failed with /tmp/ file and 7777 custom value!!!\n");
+		#endif
 		return -1;
 	}
 
@@ -61,7 +65,9 @@ int messageQueueGenerator(bool* qExists) {
 	int msqid;
 	// the 0600 gives only read write permissions to owner
 	if((msqid = msgget(key, 0600 | IPC_CREAT)) == -1) {
+		#ifdef DEBUG
 		fprintf(stderr, "failed to create message queue!!!\n");
+		#endif
 		return -1;
 	}
 
@@ -72,7 +78,9 @@ int messageQueueGenerator(bool* qExists) {
 // returns 0 on success and -1 on failure
 int sendMessage(int msqid, Message* msg) {
 	if(msgsnd(msqid, msg, sizeof(*msg), IPC_NOWAIT) == -1) {
+		#ifdef DEBUG
 		fprintf(stderr, "send to message queue failed!!!\n");
+		#endif
 		return -1;
 	}
 
@@ -83,17 +91,25 @@ int sendMessage(int msqid, Message* msg) {
 // returns 0 on success and -1 on failure
 int startBackend(bool qExists, int msqid) {
 	if(!qExists) {
+		#ifdef DEBUG
+		int ret = system(DEBUG_PATH_TO_BBIN);
+		#else
 		int ret = system("/usr/local/bin/snssDaemonStarter/snssDaemon");
+		#endif
 		if(ret == -1) {
+			#ifdef DEBUG
 			fprintf(
 				stderr,
 				"failed to start backend!!!\n\n"
 				"cleaning up message queue\n"
 			);
+			#endif
 
 			//removing message queue
 			if(msgctl(msqid, IPC_RMID, NULL) == -1) {
+				#ifdef DEBUG
 				fprintf(stderr, "failed to remove message queue!!!\n");
+				#endif
 				return -1;
 			}
 

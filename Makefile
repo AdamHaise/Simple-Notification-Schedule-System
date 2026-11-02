@@ -18,6 +18,8 @@ FBIN = snss
 BBIN = snssDaemon
 # unit test binary name
 UTBIN = runTests
+# the path for the backend binary used in debug mode for the frontend
+DEBUG_PATH_TO_BBIN = $(shell pwd)/debug/$(BBIN)
 
 .PHONY: debug release unit-test cleanDebug cleanRelease cleanUnitTest clean help
 
@@ -29,13 +31,13 @@ debug: cleanDebug
 	@echo '============   Building Frontend Runner    ============'
 	@echo '======================================================='
 	@echo
-	$(C) $(FFLAGS) $(FFILES) -o debug/$(FBIN)
+	$(C) $(FFLAGS) -D'DEBUG' -D'DEBUG_PATH_TO_BBIN="$(DEBUG_PATH_TO_BBIN)"' $(FFILES) -o debug/$(FBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============  Building Background Runner   ============'
 	@echo '======================================================='
 	@echo
-	$(C) $(BFLAGS) $(BFILES) -o debug/$(BBIN)
+	$(C) $(BFLAGS) -D'DEBUG' $(BFILES) -o debug/$(BBIN)
 	@echo
 	@echo '======================================================='
 	@echo '============      Building Unit Test       ============'
@@ -133,4 +135,4 @@ help:
 	@printf '%-20s # cleans up unit test build\n' 'make cleanUnitTest'
 	@printf '%-20s # cleans up all builds\n' 'make clean'
 	@echo
-	@echo 'Note: release, cleanRelease, and clean (if you want it to clean release build also) requires sudo'
+	@echo 'Note: sudo is required for release, cleanRelease, and clean (if you want it to clean release build also)'

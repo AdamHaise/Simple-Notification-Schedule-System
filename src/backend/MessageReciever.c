@@ -4,36 +4,39 @@
 int get_IPC_msgQID() {
 	// checks if a the /tmp/ file for the message queue key exist
 	if(access("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", F_OK) == -1) {
+		#ifdef DEBUG
 		system(
 			"notify-send "
 			"\"Error with snss backend\" "
 			"\"the /tmp/ file for message queue doesn't exist!!!\""
 		);
-
+		#endif
 		return -1;
 	}
 
 	// generating the message queue key
 	key_t key;
 	if((key = ftok("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", 7777)) == -1) {
+		#ifdef DEBUG
 		system(
 			"notify-send "
 			"\"Error with snss backend\" "
 			"\"ftok() failed with /tmp/ file and 7777 custom value!!!\""
 		);
-
+		#endif
 		return -1;
 	}
 
 	// getting the message queue id
 	int IPC_msgQID;
 	if((IPC_msgQID = msgget(key, 0)) == -1) {
+		#ifdef DEBUG
 		system(
 			"notify-send "
 			"\"Error with snss backend\" "
 			"\"msgget() returned with -1, no message queue exists!!!\""
 		);
-
+		#endif
 		return -1;
 	}
 
@@ -48,27 +51,33 @@ void thread_cancelation_handler(void* arg) {
 
 	// checking if the local dynamic priority queue isn't emtpy
 	if(peekQ(&localMsgQ) != NULL) {
+		#ifdef DEBUG
 		system(
 			"notify-send "
 			"\"Error with snss backend\" "
 			"\"exiting with messages in local dynamic priority queue!!!\""
 		);
+		#endif
 	}
 
 	// checking if the IPC message queue isn't empty
 	struct msqid_ds msqInfo;
 	if(msgctl(msqid, IPC_STAT, &msqInfo) == -1) {
+		#ifdef DEBUG
 		system(
 			"notify-send "
 			"\"Error with snss backend\" "
 			"\"failed to check status of IPC message queue on exit!!!\""
 		);
+		#endif
 	} else if(msqInfo.msg_qnum > 0) {
+		#ifdef DEBUG
 		system(
 			"notify-send "
 			"\"Error with snss backend\" "
 			"\"exiting with messages in IPC message queue!!!\""
 		);
+		#endif
 	}
 }
 
@@ -101,11 +110,13 @@ void* recieveMessage(void* info) {
 	}
 
 	// error on message recieve
+	#ifdef DEBUG
 	system(
 		"notify-send "
 		"\"Error with snss backend\" "
 		"\"msgrcv() returned with -1, failed to recieve message from queue!!!\""
 	);
+	#endif
 
 	// if msgrcv() returns -1 then current msg wasn't enqueued and must be freed
 	free(msg);

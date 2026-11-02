@@ -9,22 +9,26 @@ int main() {
 	// spawns the backend daemon
 	int pid;
 	if((pid = daemon(0, 0)) == -1) {
+		#ifdef DEBUG
 		system(
 		       "notify-send "
 		       "\"Error with snss backend\" "
 		       "\"the daemon failed to start!!!\""
 		);
+		#endif
 		return 1;
 	}
 
 	// create local dynamic priority queue
 	Q_TYPE* localMsgQ = createQ(customCompare);
 	if(localMsgQ == NULL) {
+		#ifdef DEBUG
 		system(
 		       "notify-send "
 		       "\"Error with snss backend\" "
 		       "\"the dynamic priority queue wasn't created!!!\""
 		);
+		#endif
 		return 1;
 	}
 
@@ -97,11 +101,13 @@ int main() {
 
 	// destory IPC message queue
 	if(msgctl(IPC_msgQID, IPC_RMID, NULL) == -1) {
+		#ifdef DEBUG
 		system(
 		       "notify-send "
 		       "\"Error with snss backend\" "
 		       "\"msgctl() returned with -1, failed to destroy message queue!!!\""
 		);
+		#endif
 		return 1;
 	}
 
