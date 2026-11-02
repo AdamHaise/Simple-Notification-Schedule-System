@@ -177,7 +177,7 @@ int verifiesTextInput(char* input, char msgTextBuffer[], size_t bufferSize) {
 	int i;
 	for(i = 0; i < strlen(input); i++) {
 		if(input[i] == '\'') {
-			fprintf(stderr, "Input text can't have a < ' > single quote character in it!!!\n");
+			fprintf(stderr, "Input text can't have a < ' > single quote character within it!!!\n");
 			return -1;
 		}
 		msgTextBuffer[i] = input[i];
