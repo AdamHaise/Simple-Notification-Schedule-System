@@ -11,7 +11,7 @@ FFILES = src/frontend/frontend.c src/frontend/MessageSender.c src/libraries/Inpu
 # backend files
 BFILES = src/backend/backend.c src/backend/MessageReciever.c src/libraries/dynPrioQ.c
 # unit test file
-UTFILES = src/unit-tests/tests.c src/unit-tests/testHelper.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c
+UTFILES = src/unit-tests/tests.c src/unit-tests/testHelper.c src/libraries/dynPrioQ.c src/libraries/InputSanitizer.c src/frontend/MessageSender.c src/backend/MessageReciever.c
 # frontend binary name
 FBIN = snss
 # backend binary name

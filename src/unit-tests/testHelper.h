@@ -4,6 +4,7 @@
 // Standard C Libraries
 #include <stdio.h>
 #include <unistd.h>
+#include <string.h>
 
 // Struct for keeping track of test info
 typedef struct {

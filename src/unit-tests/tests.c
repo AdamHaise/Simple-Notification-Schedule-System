@@ -1,9 +1,11 @@
 #include "testHelper.h"
 
 // libraries to test
-#include "../libraries/InputSanitizer.h"
 #include "../libraries/Message.h"
+#include "../libraries/InputSanitizer.h"
 #include "../libraries/dynPrioQ.h"
+#include "../frontend/MessageSender.h"
+#include "../backend/MessageReciever.h"
 
 /*
  * Format for test functions:
@@ -35,7 +37,11 @@
 int TEST_MessageStruct();
 int TEST_verifiesAndConvertTimeInput();
 int TEST_verifiesTextInput();
-int TEST_dynPrioQ_Library(); // used to test all exposed functions in dynPrioQ library
+int TEST_dynPrioQ_Library(); 		// used to test all exposed functions in dynPrioQ library
+int TEST_messageBuilder();
+int TEST_messageQueueGenerator(); 	// creates both a system V queue and /tmp/ key file for queue
+int TEST_sendMessage();			// uses both system V queue and /tmp/ key file
+int TEST_get_IPC_msgQID();		// uses and closes the system V queue and /tmp/ key file
 
 int main() {
 	// initializing TestInfo struct
@@ -48,6 +54,10 @@ int main() {
 	printResult(TEST_verifiesAndConvertTimeInput, "TEST_verifiesAndConvertTimeInput", &tInfo);
 	printResult(TEST_verifiesTextInput, "TEST_verifiesTextInput", &tInfo);
 	printResult(TEST_dynPrioQ_Library, "TEST_dynPrioQ_Library", &tInfo);
+	printResult(TEST_messageBuilder, "TEST_messageBuilder", &tInfo);
+	printResult(TEST_messageQueueGenerator, "TEST_messageQueueGenerator", &tInfo);
+	printResult(TEST_sendMessage, "TEST_sendMessage", &tInfo);
+	printResult(TEST_get_IPC_msgQID, "TEST_get_IPC_msgQID", &tInfo);
 
 	// printing final test info
 	printf("\nTotal Test = %d\n", tInfo.testCount);
@@ -307,6 +317,145 @@ int TEST_dynPrioQ_Library() {	// Note: don't try to test mutex locks (code inspe
 	// testing deleteQ
 	deleteQ(test);
 	test = NULL;
+
+	return 0;
+}
+
+int TEST_messageBuilder() {
+	Message testGoodMsg;
+
+	// good message test
+	char* testGoodInputs[4];
+	testGoodInputs[1] = "t=+1";
+	testGoodInputs[2] = "tea alarm";
+	testGoodInputs[3] = "tea is done brewing!!!";
+
+	if(messageBuilder(&testGoodMsg, 4, testGoodInputs) != 0) 	       	       { return 1; }
+	else if(testGoodMsg.time < time(NULL) || testGoodMsg.time > (time(NULL) + 60)) { return 2; }
+	else if(strcmp(testGoodMsg.msg_subject, testGoodInputs[2]) != 0) 	       { return 3; }
+	else if(strcmp(testGoodMsg.msg_body, testGoodInputs[3]) != 0) 	       	       { return 4; }
+
+	// bad message tests
+	Message testBadMsg;
+	char* testBadInputs[4];
+	testBadInputs[1] = "t=+a";
+	testBadInputs[2] = "single ' quote";
+	testBadInputs[3] = "single ' quote";
+
+	// testing if it fails on time input
+	if(messageBuilder(&testBadMsg, 4, testBadInputs) != -1) { return 5; }
+
+	// testing if it fails when verifying subject
+	testBadInputs[1] = "t=+1";
+	if(messageBuilder(&testBadMsg, 4, testBadInputs) != -1) { return 6; }
+
+	// testing if it fails when verifying body
+	testBadInputs[2] = "good now";
+	if(messageBuilder(&testBadMsg, 4, testBadInputs) != -1) { return 7; }
+
+	return 0;
+}
+
+int TEST_messageQueueGenerator() {
+	// cleaning up message queue key /tmp/ file if there is one
+	remove("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File");
+
+	// testing for any failure within messageQueueGenerator()
+	bool test = true;
+	int msqid;
+	if((msqid = messageQueueGenerator(&test)) == -1) {
+		return 2;
+	}
+
+	// checking if the message queue key /tmp/ file was created
+	if(access("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", F_OK) == -1) {
+		return 3;
+	}
+
+	// generating the matching message queue key
+	key_t key;
+	if((key = ftok("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", 7777)) == -1) {
+		return 4;
+	}
+
+	// checking if the message queue exists and that the msqid matches
+	if(msgget(key, 0) != msqid) {
+		return 5;
+	}
+
+	return 0;
+}
+
+int TEST_sendMessage() {
+	// getting the key for the already open message queue
+	key_t key;
+	if((key = ftok("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", 7777)) == -1) {
+		return 1;
+	}
+
+	// geting the message queue id
+	int msqid;
+	if((msqid = msgget(key, 0)) == -1) {
+		return 2;
+	}
+
+	// testing sendMessage() call
+	Message testMsg;
+	testMsg.msg_type = 1;
+	testMsg.bodyFlag = true;
+	testMsg.time = time(NULL);
+	strcpy(testMsg.msg_subject, "tea alert");
+	strcpy(testMsg.msg_body, "tea is done brewing");
+
+	if(sendMessage(msqid, &testMsg) == -1) {
+		return 3;
+	}
+
+	// taking out the message from the queue to make sure its correct
+	Message msgCopy;
+	if(msgrcv(msqid, &msgCopy, sizeof(msgCopy), 1, 0) == -1)   { return 4; }
+	if(msgCopy.msg_type != testMsg.msg_type) 		  { return 5; }
+	if(msgCopy.bodyFlag != testMsg.bodyFlag) 		  { return 6; }
+	if(msgCopy.time != testMsg.time) 			  { return 7; }
+	if(strcmp(msgCopy.msg_subject, testMsg.msg_subject) != 0) { return 8; }
+	if(strcmp(msgCopy.msg_body, testMsg.msg_body) != 0) 	  { return 9; }
+
+	return 0;
+}
+
+int TEST_get_IPC_msgQID() {
+	// getting the key for the already open message queue
+	key_t key;
+	if((key = ftok("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File", 7777)) == -1) {
+		return 1;
+	}
+
+	// geting the message queue id
+	int testMsqid;
+	if((testMsqid = msgget(key, 0)) == -1) {
+		return 2;
+	}
+
+	// testing the get_IPC_msgQID() for errors
+	int msqid;
+	if((msqid = get_IPC_msgQID()) == -1) {
+		return 3;
+	}
+
+	// checking if msqid matches
+	if(testMsqid != msqid) {
+		return 4;
+	}
+
+	// destory message queue
+	if(msgctl(testMsqid, IPC_RMID, NULL) == -1) {
+		return 5;
+	}
+
+	// cleaning up message queue key /tmp/ file
+	if(remove("/tmp/Simple-Notification-Schedule-System-Unique-MSGQ-File") == -1) {
+		return 6;
+	}
 
 	return 0;
 }
