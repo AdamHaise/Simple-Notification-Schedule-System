@@ -1,17 +1,30 @@
 # Simple-Notification-Schedule-System
-A basic basic way to schedule notifications in linux.
+A basic way to schedule notifications in linux.
 
-### Prerequisites
+### Required Programs
 - gcc
 - GNU Make
 - notify-send 
 
-### How to compile
-Run the following command to compile release build.
+### How to build
+Run the following commands to compile release build.
+1)
+```
+make unit-test
+```
+
+If the unit test finished without an error then you can continue.
+
+2)
 ```
 sudo make release
 ```
-Note: this removes any already existing build and makes a new build of the two binaries in the /usr/local/bin/ directory
+Note: 
+- reason for sudo
+    - cleans previous builds in the /usr/local/bin directory
+    - builds the main snss binary to the /usr/local/bin directory
+    - creates a new directory in /usr/local/bin called snssDaemonStarter
+    - builds the snssDaemon binary in the snssDaemonStarter directory
 
 To list all make options run the following.
 ```
@@ -54,5 +67,5 @@ snss t=+5 'food is done!!!'
 
 Note: that you have to use 24hr time
 
-### What I would change if I made this again
-
+### What I would do if I made this again
+I would create a bash script that both parses/sanitizes the user input and schedules the notify-send message with the "at" program.

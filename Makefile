@@ -82,11 +82,17 @@ unit-test: cleanUnitTest
 	@echo '============      Building Unit Test       ============'
 	@echo '======================================================='
 	@echo
-	@$(C) $(UTFLAGS) $(UTFILES) -o unit-test/$(UTBIN)
+	$(C) $(UTFLAGS) $(UTFILES) -o unit-test/$(UTBIN)
+	@echo
+	@echo '======================================================='
+	@echo '============         Unit Testing          ============'
+	@echo '======================================================='
+	@echo
+	@./unit-test/$(UTBIN)
 	@echo
 	@echo '======================================================='
 	@echo
-	@echo 'Finished Building Unit Test!!!'
+	@echo 'Finished Unit Test!!!'
 
 # just cleans debug and unit test build directory
 cleanDebug: cleanUnitTest
