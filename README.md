@@ -8,6 +8,7 @@ A basic way to schedule notifications in linux.
 
 ### How to build
 Run the following commands to compile release build.
+
 1)
 ```
 make unit-test
