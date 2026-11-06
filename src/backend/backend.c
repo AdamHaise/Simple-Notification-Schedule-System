@@ -83,16 +83,30 @@ int main() {
 
 		Message* currMsg = (Message*) dequeue(&localMsgQ);
 
-		char buffer[1024];
-		sprintf(buffer, "notify-send \"%s\" \"%s\"", currMsg->msg_subject, currMsg->msg_body);
-		if(system(buffer) == -1) {
-			#ifdef DEBUG
-			system(
-				"notify-send "
-				"\"Error with snss backend\" "
-				"\"Failed to output message that was dequeued from local priority queue for system() call!!!\""
-			);
-			#endif
+		if(currMsg->bodyFlag == false) {
+			char buffer[524];
+			sprintf(buffer, "notify-send \"%s\"", currMsg->msg_subject);
+			if(system(buffer) == -1) {
+				#ifdef DEBUG
+				system(
+					"notify-send "
+					"\"Error with snss backend\" "
+					"\"Failed to output message that was dequeued from local priority queue for system() call!!!\""
+				);
+				#endif
+			}
+		} else {
+			char buffer[1024];
+			sprintf(buffer, "notify-send \"%s\" \"%s\"", currMsg->msg_subject, currMsg->msg_body);
+			if(system(buffer) == -1) {
+				#ifdef DEBUG
+				system(
+					"notify-send "
+					"\"Error with snss backend\" "
+					"\"Failed to output message that was dequeued from local priority queue for system() call!!!\""
+				);
+				#endif
+			}
 		}
 
 		free(currMsg);

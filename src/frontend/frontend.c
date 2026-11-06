@@ -29,15 +29,25 @@ int main(int argc, char** argv) {
 	if(startBackend(qExists, msqid) == -1) { return 1; }
 
 	// success output
-	printf(
-	       "Successfully scheduled the notification!!!\n\n"
-	       "Time: %s\n"
-	       "Subject: %s\n"
-	       "Body: %s\n",
-	       argv[1],
-	       msg.msg_subject,
-	       msg.msg_body
-	);
+	if(msg.bodyFlag == false) {
+		printf(
+			"Successfully scheduled the notification!!!\n\n"
+			"Time: %s\n"
+			"Subject: %s\n",
+			argv[1],
+			msg.msg_subject
+		);
+	} else {
+		printf(
+			"Successfully scheduled the notification!!!\n\n"
+			"Time: %s\n"
+			"Subject: %s\n"
+			"Body: %s\n",
+			argv[1],
+			msg.msg_subject,
+			msg.msg_body
+		);
+	}
 
 	return 0;
 }
