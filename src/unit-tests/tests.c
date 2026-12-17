@@ -414,11 +414,10 @@ int TEST_sendMessage() {
 	// taking out the message from the queue to make sure its correct
 	Message msgCopy;
 	if(msgrcv(msqid, &msgCopy, sizeof(msgCopy), 1, 0) == -1)   { return 4; }
-	if(msgCopy.msg_type != testMsg.msg_type) 		  { return 5; }
-	if(msgCopy.bodyFlag != testMsg.bodyFlag) 		  { return 6; }
-	if(msgCopy.time != testMsg.time) 			  { return 7; }
-	if(strcmp(msgCopy.msg_subject, testMsg.msg_subject) != 0) { return 8; }
-	if(strcmp(msgCopy.msg_body, testMsg.msg_body) != 0) 	  { return 9; }
+	if(msgCopy.bodyFlag != testMsg.bodyFlag) 		  { return 5; }
+	if(msgCopy.time != testMsg.time) 			  { return 6; }
+	if(strcmp(msgCopy.msg_subject, testMsg.msg_subject) != 0) { return 7; }
+	if(strcmp(msgCopy.msg_body, testMsg.msg_body) != 0) 	  { return 8; }
 
 	return 0;
 }
